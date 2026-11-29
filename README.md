@@ -23,6 +23,7 @@ frontend/
     Creating-a-dinner-event.html
     dinner-event-details.html
     dinner-event-details-simulator.html
+    Browsing-dinner-events.html
     assets/
       css/styles.css          # One shared design system
       js/
@@ -64,6 +65,7 @@ README.md
 | Dashboard rendering | `frontend/public/assets/js/pages/host-dashboard.js` |
 | Creation form interactions | `frontend/public/assets/js/pages/create-dinner.js` |
 | Detail-page and simulator interactions | `frontend/public/assets/js/pages/dinner-details.js` |
+| Browse dinners filters and details pop-up | `frontend/public/assets/js/pages/browse-dinners.js` |
 | Prototype data and display helpers | `frontend/public/assets/js/data/demo-data.js` |
 
 All HTML filenames are preserved. Relative links and script paths have been updated. The simulator remains optional.

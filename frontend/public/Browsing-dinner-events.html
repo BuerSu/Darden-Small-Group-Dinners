@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#232D4B">
+  <title>Browse dinners | Darden Small Group Dinners</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/components/site-shell.js"></script>
+  <script defer src="assets/js/pages/browse-dinners.js"></script>
+</head>
+<body data-page="browse">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" data-site-header></header>
+  <main id="main" class="page" tabindex="-1">
+    <div class="page-heading"><p class="eyebrow">Find a dinner</p><h1>Browse dinners</h1><p>Find an upcoming dinner with open seats that fits your interests and schedule.</p></div>
+    <div class="browse-layout">
+      <section class="card browse-filters" aria-labelledby="filterHeading">
+        <div class="section-title"><h2 id="filterHeading">Filter dinners</h2><button type="button" id="clearFilters" class="text-button">Clear filters</button></div>
+        <div class="form-stack">
+          <div>
+            <label for="themeFilter" class="field-label">Theme / Topic</label>
+            <select id="themeFilter" class="field-control">
+              <option value="">All topics</option>
+              <option>Career &amp; Professional Life</option><option>Darden &amp; MBA Life</option>
+              <option>Ideas, Books &amp; Current Events</option><option>Culture &amp; Global Perspectives</option>
+              <option>Interests, Life &amp; Connection</option><option>Others</option>
+            </select>
+          </div>
+          <div>
+            <label for="locationFilter" class="field-label">Location</label>
+            <select id="locationFilter" class="field-control">
+              <option value="">All locations</option>
+            </select>
+          </div>
+          <div>
+            <span class="field-label">Date</span>
+            <div class="field-grid">
+              <div><label for="dateFrom" class="field-hint">From</label><input type="date" id="dateFrom" class="field-control"></div>
+              <div><label for="dateTo" class="field-hint">To</label><input type="date" id="dateTo" class="field-control"></div>
+            </div>
+            <p class="field-hint">Today or later, in Eastern Time.</p>
+            <p id="dateRangeError" class="hidden field-error">"From" date must be on or before the "To" date.</p>
+          </div>
+          <div>
+            <label for="timeFilter" class="field-label">Time</label>
+            <select id="timeFilter" class="field-control">
+              <option value="any">Any time</option>
+              <option value="early">Before 6:00 PM</option>
+              <option value="evening">6:00 PM – 7:59 PM</option>
+              <option value="late">8:00 PM or later</option>
+            </select>
+          </div>
+          <label class="choice"><input type="checkbox" id="showFull"><span>Also show dinners that are already full</span></label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="dinnersHeading">
+        <div class="section-title">
+          <div><h2 id="dinnersHeading">Available dinners</h2><p class="section-intro">Upcoming dinners, soonest first.</p></div>
+          <span class="badge" id="resultCount" role="status"></span>
+        </div>
+        <div id="dinnersContainer" class="browse-list"></div>
+        <p class="section-intro">UI preview with sample dinners. <button type="button" id="resetDemo" class="text-button">Reset demo data</button></p>
+      </section>
+    </div>
+  </main>
+  <dialog id="detailsDialog" aria-labelledby="detailsTitle">
+    <p class="eyebrow" id="detailsCategory"></p>
+    <h2 id="detailsTitle"></h2>
+    <p id="detailsDescription" class="section-intro"></p>
+    <div class="event-actions"><button type="button" class="button secondary" id="closeDetails">Close</button></div>
+  </dialog>
+  <footer class="site-footer" data-site-footer></footer>
+  <noscript><p class="page">Enable JavaScript to use this interactive prototype. <a href="host-dashboard.html">Host dashboard</a> · <a href="Creating-a-dinner-event.html">Create a dinner</a></p></noscript>
+</body>
+</html>
