@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#232D4B">
+  <title>Dinner simulator | Darden Small Group Dinners</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/components/site-shell.js"></script>
+  <script defer src="assets/js/data/demo-data.js"></script>
+  <script defer src="assets/js/components/dinner-details-view.js"></script>
+  <script defer src="assets/js/pages/dinner-details.js"></script>
+</head>
+<body data-page="simulator">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" data-site-header></header>
+  <main id="main" class="page" tabindex="-1">
+<div class="page-heading">
+      <a href="host-dashboard.html">← Host dashboard</a>
+      <h1>Your dinner, at a glance.</h1>
+      <p>Keep track of your guests, plan for dietary needs, and complete attendance after your dinner.</p>
+    </div><section class="simulator" aria-labelledby="simHeading">
+      <div class="section-title"><h2 id="simHeading">Explore the host experience</h2><span class="badge action" id="simStage">Before dinner</span></div>
+      <p>Practice with example guests. Change sign-ups, move the dinner forward, and record Present, Absent, or Excused Absence attendance. This simulator is separate from the upload-ready page.</p>
+      <div class="sim-controls">
+        <label for="simScenario">Sign-up scenario</label>
+        <select id="simScenario"><option value="0">No sign-ups · 0 seats</option><option value="2">Below minimum · 2 seats</option><option value="4" selected="">Confirmed · 4 seats</option><option value="6">Fully booked · 6 seats</option></select>
+        <button class="button secondary" type="button" id="simAdd">+ Add guest</button>
+        <button class="button secondary" type="button" id="simRemove">− Remove guest</button>
+        <button class="button" type="button" id="simStart">Start dinner</button>
+        <button class="button" type="button" id="simFinish">Finish dinner</button>
+        <button class="button secondary" type="button" id="simReset">Reset simulator</button>
+      </div>
+      <p class="sim-guide" id="simGuide" role="status"></p>
+      <p>Sample data only. Changes reset when you reload this page or select Reset simulator.</p>
+    </section>
+    <div id="dinnerDetailsView"></div>
+  </main>
+  <footer class="site-footer" data-site-footer></footer>
+  <noscript><p class="page">Enable JavaScript to use this interactive prototype. <a href="host-dashboard.html">Host dashboard</a> · <a href="Creating-a-dinner-event.html">Create a dinner</a></p></noscript>
+</body>
+</html>
