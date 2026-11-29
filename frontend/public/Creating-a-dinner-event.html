@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#232D4B">
+  <title>Create a dinner | Darden Small Group Dinners</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer="" src="assets/js/components/site-shell.js"></script>
+  <script defer="" src="assets/js/data/demo-data.js"></script>
+  <script defer="" src="assets/js/pages/create-dinner.js"></script>
+</head>
+<body data-page="create">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" data-site-header=""></header>
+  <main id="main" class="page" tabindex="-1">
+    <div class="page-heading narrow"><p class="eyebrow">Host a dinner</p><h1>Create a dinner event</h1><p>Bring Darden classmates together around a conversation that matters to you.</p></div>
+    <section class="card narrow create-card" aria-labelledby="createHeading"><div class="section-title"><h2 id="createHeading">Dinner details</h2><button type="button" id="clearForm" class="text-button">Clear form</button></div>
+<form id="createDinnerForm" novalidate="" class="form-stack">
+
+          <!-- Banner Error Box -->
+          <div id="bannerError" class="hidden field-error form-error" role="alert">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <div id="bannerErrorContent"></div>
+          </div>
+
+          <div>
+            <label for="category" class="field-label">Topic Category <span class="required">*</span></label>
+            <select id="category" class="field-control">
+              <option value="">Select a general topic...</option>
+              <option>Career &amp; Professional Life</option><option>Darden &amp; MBA Life</option>
+              <option>Ideas, Books &amp; Current Events</option><option>Culture &amp; Global Perspectives</option>
+              <option>Interests, Life &amp; Connection</option><option>Others</option>
+            </select>
+            <p id="categoryError" class="hidden field-error">Please choose a topic category.</p>
+          </div>
+          <div>
+            <label for="theme" class="field-label">Specific Dinner Title / Theme <span class="required">*</span></label>
+            <input id="theme" type="text" maxlength="120" placeholder="e.g. Breaking into Tech Strategy" class="field-control">
+            <p id="themeError" class="hidden field-error">Discussion theme is required.</p>
+          </div>
+          <div>
+            <label for="description" class="field-label">Dinner Description <span class="required">*</span></label>
+            <textarea id="description" required="" rows="4" placeholder="Tell guests more about the topic and what you would like to discuss." class="field-control"></textarea>
+            <p id="descriptionError" class="hidden field-error">A dinner description is required.</p>
+          </div>
+          <div>
+            <span>Date &amp; Time <span>*</span></span>
+            <div class="field-grid">
+              <div>
+                <label for="eventDate" class="field-label">Date</label>
+                <input type="date" id="eventDate" required="" class="field-control">
+              </div>
+              <div id="timePicker">
+                <span id="timeLabel">Time</span>
+                <button type="button" id="timeToggle" aria-labelledby="timeLabel timeToggle" aria-expanded="false" aria-controls="timePanel" class="field-control time-toggle">Choose a time</button>
+                <div id="timePanel" hidden="" class="time-panel">
+                  <div class="field-grid">
+                    <div><label for="timeHour" class="field-label">Hour</label><select id="timeHour" class="field-control"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6" selected="">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></div>
+                    <div><label for="timePeriod" class="field-label">AM / PM</label><select id="timePeriod" class="field-control"><option>AM</option><option selected="">PM</option></select></div>
+                  </div>
+                  <fieldset>
+                    <legend>Minutes</legend>
+                    <div class="minute-options">
+                      <button type="button" data-minute="00" class="button secondary">00</button>
+                      <button type="button" data-minute="15" class="button secondary">15</button>
+                      <button type="button" data-minute="30" class="button secondary">30</button>
+                      <button type="button" data-minute="45" class="button secondary">45</button>
+                    </div>
+                  </fieldset>
+                </div>
+              </div>
+            </div>
+            <input type="hidden" id="dateTime">
+            <p class="field-hint">Eastern Time (America/New_York: EST in winter, EDT in summer). Only future dates and times are allowed.</p>
+            <p id="dateError" class="hidden field-error">Choose a future date and a time ending in 00, 15, 30, or 45 minutes in Eastern Time.</p>
+          </div>
+          <fieldset class="address-group">
+            <legend>Full Event Address <span class="required">*</span></legend>
+            <p class="field-hint">The public event listing shows only city, state and ZIP. Full addresses must be protected by server-side access controls in production.</p>
+            <div><label for="address1" class="field-label">Street address <span class="required">*</span></label><input id="address1" autocomplete="address-line1" placeholder="Street number and name" class="field-control"></div>
+            <div><label for="address2" class="field-label">Apartment / suite / building <span class="required">*</span></label><input id="address2" autocomplete="address-line2" placeholder="Unit or room" class="field-control"></div>
+            <div class="field-grid">
+              <div><label for="city" class="field-label">City <span class="required">*</span></label><input id="city" autocomplete="address-level2" placeholder="Charlottesville" class="field-control"></div>
+              <div><label for="state" class="field-label">State <span class="required">*</span></label><input id="state" autocomplete="address-level1" value="VA" maxlength="2" class="field-control"></div>
+              <div><label for="zip" class="field-label">ZIP code <span class="required">*</span></label><input id="zip" autocomplete="postal-code" inputmode="numeric" placeholder="22903" maxlength="10" class="field-control"></div>
+              <div><label for="country" class="field-label">Country <span class="required">*</span></label><input id="country" value="USA" readonly="" class="field-control"></div>
+            </div>
+            <p id="locationError" class="hidden field-error">All address fields are required: street address, apartment / suite / building, city, two-letter state, and valid ZIP code.</p>
+            <p class="field-hint">Public location: city, state, and ZIP code only. No map service is required.</p>
+          </fieldset>
+          <div>
+            <label for="capacity" class="field-label">Number of Spots (minimum 3 guests, maximum 10 guests) <span class="required">*</span></label>
+            <input type="number" id="capacity" min="3" max="10" step="1" placeholder="e.g. 6" class="field-control">
+            <p id="capacityError" class="hidden field-error">Capacity must be a whole number between 3 and 10 guests.</p>
+          </div>
+          <!-- Submit Button -->
+          <div>
+            <button type="submit" class="button button-wide">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+              <span>Publish Dinner Event</span>
+            </button>
+          </div>
+        </form>
+    </section>
+  </main>
+  <footer class="site-footer" data-site-footer=""></footer>
+  <noscript><p class="page">Enable JavaScript to use this interactive prototype. <a href="host-dashboard.html">Host dashboard</a> · <a href="Creating-a-dinner-event.html">Create a dinner</a></p></noscript>
+
+
+</body></html>
