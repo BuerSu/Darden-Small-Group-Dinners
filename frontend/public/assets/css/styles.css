@@ -116,6 +116,21 @@ input[readonly] { background: var(--soft-line); }
 fieldset { min-width: 0; border: 1px solid var(--line); padding: 12px 14px 16px; border-radius: 10px; margin: 0; }
 legend { padding: 0 6px; font-size: 15px; font-weight: 700; }
 .address-group { display: grid; gap: 14px; }
+/* Browse dinners: filters beside the dinner list. */
+.browse-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+.browse-filters { position: sticky; top: 124px; }
+.browse-filters .choice { align-items: flex-start; font-size: 14px; }
+.browse-filters input[type=checkbox] { width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--navy); flex-shrink: 0; }
+.browse-list { display: grid; gap: 16px; margin: 22px 0; }
+.browse-dinner { border: 1px solid var(--line); border-top: 4px solid var(--orange); border-radius: 12px; padding: 18px 20px; overflow-wrap: anywhere; }
+.browse-dinner.is-full { border-top-color: var(--line); opacity: .75; }
+.browse-dinner .eyebrow { margin-bottom: 4px; }
+.browse-dinner .view-details { padding: 4px 0 0; }
+.browse-dinner .meta { margin-top: 14px; }
+.browse-dinner-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--soft-line); }
+.browse-dinner-actions .field-hint { margin-top: 0; }
+.browse-empty { padding: 36px 16px; border: 2px dashed var(--line); border-radius: 12px; text-align: center; }
+#detailsDescription { white-space: pre-wrap; }
 #timePicker { position: relative; }
 #timeLabel { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
 .time-toggle { text-align: left; }
@@ -180,6 +195,8 @@ input[type=radio] { width: 16px; height: 16px; margin: 0; accent-color: var(--na
   .site-nav.is-open { display: flex; }
   .page { padding-block: 28px; }
   .layout { grid-template-columns: minmax(0, 1fr); }
+  .browse-layout { grid-template-columns: minmax(0, 1fr); }
+  .browse-filters { position: static; }
   .card { padding: 20px; }
   .dinner-link { grid-template-columns: 1fr; gap: 8px; }
   .toast-container { top: 100px; }

@@ -102,3 +102,22 @@ test('simulator shares details and records excused absence', async t => {
   assert.match(d.getElementById('attendanceSummary').textContent, /0 absent · 3 excused/);
   d.getElementById('simReset').click(); assert.equal(d.getElementById('simStage').textContent, 'Before dinner');
 });
+test('browse page uses shared styles, filters by topic, and shows the description pop-up', async t => {
+  const dom = await load('Browsing-dinner-events.html'); t.after(() => dom.window.close()); const w = dom.window, d = w.document, $ = id => d.getElementById(id);
+  assert.equal(d.querySelector('link[rel=stylesheet]').getAttribute('href'), 'assets/css/styles.css');
+  assert.equal(d.querySelectorAll('style,[style],script:not([src])').length, 0);
+  assert.equal($('dateFrom').min, $('dateTo').min); assert.match($('dateFrom').min, /^\d{4}-\d{2}-\d{2}$/);
+  w.localStorage.setItem('darden-sgd-events', JSON.stringify([
+    {id:1, theme:'Open dinner', category:'Darden & MBA Life', description:'Line one.\nLine two.', dateTime:'2099-07-15T19:00', location:'Pavilion IX', capacity:6, filled:2},
+    {id:2, theme:'Full dinner', category:'Others', description:'Full.', dateTime:'2099-07-16T19:00', location:'Pavilion IX', capacity:4, filled:4}]));
+  w.dispatchEvent(new w.Event('pageshow'));
+  assert.equal(d.querySelectorAll('.browse-dinner').length, 1);
+  $('showFull').checked = true; $('showFull').dispatchEvent(new w.Event('change'));
+  assert.equal(d.querySelectorAll('.browse-dinner').length, 2);
+  $('themeFilter').value = 'Others'; $('themeFilter').dispatchEvent(new w.Event('change'));
+  assert.equal(d.querySelectorAll('.browse-dinner').length, 1); assert.match($('dinnersContainer').textContent, /Dinner Full/);
+  $('clearFilters').click(); d.querySelector('.view-details').click();
+  assert.equal($('detailsDialog').open, true);
+  assert.equal($('detailsTitle').textContent, 'Open dinner'); assert.equal($('detailsDescription').textContent, 'Line one.\nLine two.');
+  $('closeDetails').click(); assert.equal($('detailsDialog').open, false);
+});
