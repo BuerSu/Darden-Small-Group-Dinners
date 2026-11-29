@@ -1,0 +1,16 @@
+{
+  "name": "darden-small-group-dinners",
+  "private": true,
+  "description": "Darden dinner application: static frontend and reserved backend structure",
+  "scripts": {
+    "dev": "node scripts/serve-frontend.cjs",
+    "test": "node --test frontend/tests/*.test.cjs",
+    "test:frontend": "node --test frontend/tests/*.test.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "31.0.1"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
