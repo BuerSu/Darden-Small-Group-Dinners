@@ -1,43 +1,17 @@
-# Architecture and API integration plan
+# Request flow
 
-## What runs where
+`HTML / page JavaScript → api/client.js → Express routes → controller → JavaScript service → repository → Supabase PostgreSQL`
 
-- **Frontend:** HTML, CSS, and browser JavaScript. It displays data, collects input, and handles visual interactions.
-- **Backend:** future Node.js application. It authenticates requests, enforces rules, and talks to Supabase PostgreSQL.
-- **Database:** stores the authoritative records and enforces structural constraints.
-- **Development server:** `scripts/serve-frontend.cjs` only serves files. It is not the backend API.
+The Express app serves `frontend/public` and `/api` on the same origin. It never serves `backend`, environment files, SQL files, or package files.
 
-## Request flow once APIs are implemented
+`AUTH_MODE=demo` maps participant routes to the configured sample student and host routes to the configured sample host. It is strictly local and still writes to the real configured database. `AUTH_MODE=supabase` verifies a real Supabase access token; both route groups then use that same authenticated account and enforce ownership.
 
-For example, opening a dinner detail page will follow this path:
+Participant API responses include only that student's registration, family/dietary data, dinner details, host messages, and aggregate counts. Host responses include the owned roster; nicknames are generated on the server and real names are included only for completed dinners.
 
-1. `frontend/public/assets/js/pages/dinner-details.js` calls a future `assets/js/api/client.js`.
-2. The API client sends an HTTP request to the backend.
-3. A route passes the request through authentication middleware to a controller.
-4. The controller calls the appropriate service.
-5. The service checks authorization/business rules and calls a repository for data.
-6. The repository executes parameterized queries using server-side database configuration.
-7. The controller returns the approved response; the page displays it.
+Cancellation runs in one transaction: look up the owned registration, lock its dinner, lock the registration, read the database clock, evaluate the 36-hour deadline in JavaScript, update status/time, and produce an authoritative response. An already-cancelled record is returned successfully without another update. The retained family seat count is historical data; active counts exclude cancelled rows.
 
-The API client folder/file is intentionally not created yet: it should wrap actual endpoints once their contract is agreed. Avoid importing backend files into browser scripts.
+Host mutations lock the same dinner row and append a dinner-update message. This serializes them with registration cancellation. Other booking or registration writers must continue using the dinner lock to coordinate capacity. Read endpoints use repeatable-read snapshots for consistent counts and status.
 
-## Proposed endpoints — not implemented
+Frontend pages poll every 15 seconds while visible and refresh on focus. The cancellation UI uses the server-provided clock/deadline for display, but the backend always makes the final decision again. There are no localStorage registration writes or sample-data fallbacks on integrated pages.
 
-| Operation | Candidate endpoint |
-| --- | --- |
-| List this host's dinners | `GET /api/host/dinners` |
-| Dinner details and roster | `GET /api/host/dinners/:id` |
-| Create a dinner | `POST /api/dinners` |
-| Update a dinner | `PATCH /api/host/dinners/:id` |
-| Cancel a dinner | `POST /api/host/dinners/:id/cancel` |
-| Record attendance | `PUT /api/host/dinners/:id/attendance` |
-
-Replace demo-data calls with API calls gradually, one workflow at a time. Add loading, empty, and error states as part of each integration. The current frontend display helpers can later move from `data/demo-data.js` into `utils/` as real data replaces the fixtures.
-
-## Rules and security
-
-The server determines the current user from authentication, checks dinner ownership, decides whether real guest names can be returned, validates capacities, and enforces eligibility/attendance policies. Never trust browser-submitted host IDs or rely on hidden UI controls as authorization.
-
-Keep database operations that must succeed together in a transaction. A UI eligibility check alone cannot prevent concurrent registrations from exceeding capacity.
-
-When the backend is deployed, prefer serving frontend and `/api` under one origin. If they use separate origins, explicitly configure CORS and the chosen session/token handling. This package makes no deployment or authentication decisions yet.
+Creation and the simulator remain separate prototypes. Email sending, background jobs, booking, and attendance recording are not part of this story. The existing SQL schema/other workflows remain intact; only the old cancellation RPC's direct client execution is revoked to prevent a weaker parallel path.

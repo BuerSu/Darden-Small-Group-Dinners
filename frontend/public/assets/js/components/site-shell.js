@@ -3,6 +3,7 @@
   'use strict';
   const page = document.body.dataset.page;
   const links = [
+    ['my-dinners', 'my-dinners.html', 'My dinners'],
     ['dashboard', 'host-dashboard.html', 'Host dashboard'],
     ['create', 'Creating-a-dinner-event.html', 'Create a dinner'],
     ['simulator', 'dinner-event-details-simulator.html', 'Simulator']
@@ -17,8 +18,8 @@
       <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-navigation">Menu <span aria-hidden="true">☰</span></button>
       <nav id="site-navigation" class="site-nav" aria-label="Main navigation">
         ${links.map(([key,href,label]) => {
-          const active = page === key || (page === 'details' && key === 'dashboard');
-          return `<a href="${href}"${active ? ` class="is-active" aria-current="${page === 'details' ? 'location' : 'page'}"` : ''}>${label}</a>`;
+          const active = page === key || (page === 'details' && key === 'dashboard') || (page === 'registration-details' && key === 'my-dinners');
+          return `<a href="${href}"${active ? ` class="is-active" aria-current="${['details','registration-details'].includes(page) ? 'location' : 'page'}"` : ''}>${label}</a>`;
         }).join('')}
       </nav>
     </div>`;

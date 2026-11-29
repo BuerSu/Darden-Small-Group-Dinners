@@ -87,7 +87,7 @@ document.getElementById('dinnerDetailsView').innerHTML = `
   </dialog>
 <dialog id="cancelDialog" aria-labelledby="cancelHeading">
     <h2 id="cancelHeading">Cancel this dinner?</h2>
-    <p class="section-intro">This previews the cancelled state. No dinner or sign-up data will be changed. Reload this page to restore the sample.</p>
+    <p class="section-intro">This cancels the dinner for all registered guests. They will see the cancelled status in My dinners.</p>
     <div class="event-actions"><button class="button secondary" type="button" id="keepDinner">Keep dinner</button><button class="button" type="button" id="confirmCancel">Yes, cancel dinner</button></div>
     <p id="cancelError" role="alert" hidden=""></p>
   </dialog>

@@ -1,25 +1,23 @@
 (() => {
-'use strict';
-const { TIME_ZONE, HOST, sampleEvents, seatCount, el, dateText, easternInput, easternToUTC } = window.DinnerUI;
-const $ = id => document.getElementById(id);
-// Sample-only presentation: completed/cancelled dinners are grouped into history.
-const hosted=sampleEvents.filter(event=>event.hostId===HOST);
-const isPast=event=>event.cancelled||event.status==='cancelled'||event.status==='completed'||Date.parse(event.endAt)<=Date.now();
-const upcoming=hosted.filter(event=>!isPast(event)).sort((a,b)=>Date.parse(a.startAt)-Date.parse(b.startAt));
-const past=hosted.filter(isPast).sort((a,b)=>Date.parse(b.startAt)-Date.parse(a.startAt));
-function renderDinners(events,containerId){
- const container=$(containerId);
- if(!events.length){container.append(el('p',containerId==='pastEventsList'?'No past dinners yet.':'No upcoming dinners yet.','section-intro'));return;}
- for(const event of events){
-  const row=el('a',undefined,'dinner-link');row.href=`dinner-event-details.html?event=${encodeURIComponent(event.id)}`;
-  const title=el('div');title.append(el('strong',event.title),el('span',event.category,'guest-year'));
-  const detail=el('div');detail.append(el('span',dateText(event.startAt)),el('span',event.location,'guest-year'));
-  const status=el('div');
-  if(isPast(event))status.append(el('span',event.cancelled||event.status==='cancelled'?'Cancelled':'Completed','badge'));
-  else status.append(el('span',`${seatCount(event)} / ${event.capacity} seats`));
-  row.append(title,detail,status);container.append(row);
- }
-}
-renderDinners(upcoming,'eventsList');renderDinners(past,'pastEventsList');
-
+  'use strict';
+  const D=window.DinnerUI,API=window.AppAPI,$=id=>document.getElementById(id);let sequence=0;
+  const isPast=e=>e.cancelled || e.status==='cancelled' || e.status==='completed' || Date.parse(e.endAt)<=API.now();
+  function list(events,containerId){
+    const container=$(containerId);container.replaceChildren();
+    if(!events.length){container.append(D.el('p',containerId==='pastEventsList'?'No past dinners yet.':'No upcoming dinners yet.','section-intro'));return;}
+    for(const event of events){
+      const row=D.el('a',undefined,'dinner-link');row.href=`dinner-event-details.html?event=${encodeURIComponent(event.id)}`;
+      const title=D.el('div');title.append(D.el('strong',event.title),D.el('span',event.category,'guest-year'));
+      if(event.cancellationCount)title.append(D.el('span',`${event.cancellationCount} registration cancellation(s)`,'update-label'));
+      const when=D.el('div');when.append(D.el('span',D.dateText(event.startAt)),D.el('span',event.location,'guest-year'));
+      row.append(title,when,isPast(event)?D.el('span',event.cancelled?'Cancelled':'Completed','badge'):D.el('span',`${event.summary.seatsReserved} / ${event.capacity} seats`));container.append(row);
+    }
+  }
+  async function render(){
+    const current=++sequence;
+    try{const {items}=await API.listHosted();if(current!==sequence)return;list(items.filter(e=>!isPast(e)).sort((a,b)=>Date.parse(a.startAt)-Date.parse(b.startAt)),'eventsList');list(items.filter(isPast).sort((a,b)=>Date.parse(b.startAt)-Date.parse(a.startAt)),'pastEventsList');}
+    catch(error){if(current!==sequence)return;$('eventsList').replaceChildren(D.el('p',error.message,'field-error'));$('pastEventsList').replaceChildren();}
+  }
+  for(const event of ['pageshow','focus','sessionchange'])window.addEventListener(event,render);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});window.setInterval(()=>{if(!document.hidden)render();},15000);render();
 })();

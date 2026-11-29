@@ -1,23 +1,13 @@
-# Backend — reserved for the API phase
+# Node API
 
-No backend application, API endpoint, database pool, or authentication has been implemented in this reorganization. The current `npm run dev` command serves the frontend only.
+Run from the project root with `npm start`. Configuration is read from `backend/.env`; copy `.env.example` and set the real PostgreSQL URL before starting.
 
-Use JavaScript/Node.js when implementing the backend. A small Express app can be added later without changing the frontend folder structure.
+The backend now implements the registration-status/cancellation story and the supporting host reads/updates. See the root README for schema permissions, optional fixtures, API paths, and local sample account IDs.
 
-## Responsibilities
+Controllers delegate to services; services enforce ownership, the 36-hour deadline, and event/capacity validation. Repositories use parameterized SQL and transactions, not the historical SQL RPCs.
 
-| Folder/file | Responsibility | Example future file |
-| --- | --- | --- |
-| `src/app.js` | Create the API app, mount routes and middleware | Add when the first endpoint is built |
-| `src/server.js` | Read server configuration and start listening | Add with the API app |
-| `src/routes/` | Bind HTTP methods and paths to handlers | `dinners.routes.js` |
-| `src/controllers/` | Validate request shape, invoke services, format HTTP responses | `dinners.controller.js` |
-| `src/services/` | Enforce business rules and coordinate workflows | `dinners.service.js` |
-| `src/repositories/` | Parameterized SQL, reads, writes, and transaction boundaries | `dinners.repository.js` |
-| `src/middleware/` | Authenticate users, check access, handle errors | `auth.middleware.js` |
-| `src/config/` | Read server-only environment and configure the database client | `database.js` |
-| `tests/` | API, service, and database integration checks | Add alongside implemented features |
+Cancellation locks the dinner before the registration, matching the order used by host mutations. The database clock is read after acquiring locks. Updating a registration status releases its seats through the active-registration calculation; no redundant counter is stored. If a step fails, the transaction rolls back. The host sees cancelled registration counts on the next API read.
 
-The controller is the HTTP entry point for business operations. Services keep that controller readable by holding rules such as hosting eligibility and whether guest names may be revealed. The backend must enforce these rules even if the UI also disables an action.
+A dedicated database login should inherit the `dinner_api_backend` group defined in migration 003. Its read access is trusted and server-only. Repository reads are scoped by the authenticated identity, while write policies also check the transaction-local identity. Never expose that login, its password, or this backend directory as static assets.
 
-Create a real `.env` from `.env.example` only when the backend is implemented. Do not commit it. Configure environment loading explicitly at that time; the static frontend server does not read this file.
+The original v2 triggers and other RPCs are retained. Direct execution of the older cancellation RPC is revoked in migration 003 so it cannot bypass the new API's deadline.

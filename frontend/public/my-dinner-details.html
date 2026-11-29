@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#232D4B">
+  <title>My dinner registration | Darden Small Group Dinners</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/components/site-shell.js"></script>
+  <script defer src="assets/js/data/demo-data.js"></script>
+  <script defer src="assets/js/api/client.js"></script>
+  <script defer src="assets/js/components/session.js"></script>
+  <script defer src="assets/js/components/registration-view.js"></script>
+  <script defer src="assets/js/pages/my-dinner-details.js"></script>
+</head>
+<body data-page="registration-details">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" data-site-header></header>
+  <main id="main" class="page" tabindex="-1">
+    <div class="page-heading"><a href="my-dinners.html">← My dinners</a><h1>Your dinner registration</h1><p>Check the latest dinner details before you go.</p></div>
+    <p id="registrationError" class="form-error" role="alert" hidden></p>
+    <div id="registrationContent" class="layout" hidden>
+      <div class="main-column">
+        <section class="card event-card" aria-labelledby="registeredDinnerTitle">
+          <div class="card-top"><div><p class="eyebrow" id="registeredDinnerCategory"></p><h2 id="registeredDinnerTitle"></h2></div><div id="registeredDinnerStatus" role="status"></div></div>
+          <p id="registeredDinnerDescription" class="section-intro"></p>
+          <dl class="detail-list"><div><dt>When</dt><dd id="registeredDinnerTime"></dd></div><div><dt>Where</dt><dd id="registeredDinnerLocation"></dd></div><div><dt>Sign-ups</dt><dd id="registeredDinnerCount"></dd></div></dl>
+          <p id="dinnerAwarenessNotice" class="event-notice" role="status"></p>
+        </section>
+        <section class="card" aria-labelledby="dinnerChangesHeading"><h2 id="dinnerChangesHeading">Dinner updates</h2><div id="dinnerChanges" class="update-list"></div></section>
+      </div>
+      <aside class="main-column">
+        <section class="card" aria-labelledby="myRegistrationHeading">
+          <h2 id="myRegistrationHeading">Your sign-up</h2>
+          <p id="myRegistrationState" class="section-intro" role="status"></p>
+          <dl class="detail-list"><div><dt>Your party</dt><dd id="myParty"></dd></div><div><dt>Your dietary needs</dt><dd id="myDiet"></dd></div><div id="companionDietRow"><dt>Family guest dietary needs</dt><dd id="myCompanionDiet"></dd></div></dl>
+          <hr class="section-rule">
+          <p class="form-help">You can cancel until 36 hours before the dinner starts, including exactly at the deadline. Cancelling releases your entire registration, including any family guests.</p>
+          <p id="myCancellationDeadline" class="deadline-text"></p><p id="myCancellationReason" class="section-intro" role="status"></p>
+          <div class="event-actions"><button type="button" class="button secondary button-wide" id="cancelMyRegistration">Cancel my registration</button></div>
+        </section>
+      </aside>
+    </div>
+
+  </main>
+  <dialog id="cancelRegistrationDialog" aria-labelledby="cancelRegistrationHeading">
+    <h2 id="cancelRegistrationHeading">Cancel your registration?</h2>
+    <p id="cancelRegistrationQuestion" class="section-intro"></p>
+    <p class="section-intro">Your reserved seat(s) will be released and the host will see the updated roster.</p>
+    <p id="cancelRegistrationError" class="field-error" role="alert" hidden></p>
+    <div class="event-actions"><button type="button" class="button" id="keepMyRegistration">Keep my registration</button><button type="button" class="button secondary" id="confirmRegistrationCancel">Yes, cancel registration</button></div>
+  </dialog>
+  <footer class="site-footer" data-site-footer></footer>
+  <noscript><p class="page">Enable JavaScript to view your registration.</p></noscript>
+</body>
+</html>

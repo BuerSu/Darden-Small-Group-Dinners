@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#232D4B">
+  <title>My dinners | Darden Small Group Dinners</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/components/site-shell.js"></script>
+  <script defer src="assets/js/data/demo-data.js"></script>
+  <script defer src="assets/js/api/client.js"></script>
+  <script defer src="assets/js/components/session.js"></script>
+  <script defer src="assets/js/components/registration-view.js"></script>
+  <script defer src="assets/js/pages/my-dinners.js"></script>
+</head>
+<body data-page="my-dinners">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" data-site-header></header>
+  <main id="main" class="page" tabindex="-1">
+    <div class="page-heading"><p class="eyebrow">Your registrations</p><h1>My dinners</h1><p>See the latest details for dinners you signed up for, including host updates and cancellations.</p></div>
+    <p id="registrationListError" class="form-error" role="alert" hidden></p>
+    <section class="card" aria-labelledby="registeredHeading"><h2 id="registeredHeading">Upcoming dinners</h2><p class="section-intro">Choose a dinner to review your registration and cancellation deadline.</p><div id="myUpcomingDinners"></div></section>
+    <section class="card past-dinners" aria-labelledby="registrationHistoryHeading"><h2 id="registrationHistoryHeading">Past &amp; cancelled</h2><div id="myDinnerHistory"></div></section>
+
+  </main>
+  <footer class="site-footer" data-site-footer></footer>
+  <noscript><p class="page">Enable JavaScript to view your dinner registrations.</p></noscript>
+</body>
+</html>

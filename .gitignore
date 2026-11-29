@@ -1,6 +1,7 @@
-node_modules/
+node_modules
 .env
 .env.*
+supabase-ca.crt
 !.env.example
 playwright-report/
 test-results/
