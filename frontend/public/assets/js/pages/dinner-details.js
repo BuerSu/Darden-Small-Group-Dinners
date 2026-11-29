@@ -11,11 +11,11 @@ let cancelled=Boolean(event.cancelled || event.status==='cancelled');
 const archived=!simulator && (cancelled || event.status==='completed' || Date.parse(event.endAt)<=Date.now());
 let attendance=archived?{...(event.attendance || {})}:{},submitted=archived&&!cancelled&&event.participants.every(g=>Object.hasOwn(statusLabels,attendance[g.id])),stage=archived?'Completed':'Before dinner',previewDate=null;
 function render(){
- const showRealNames=event.status==='completed'&&!cancelled;
- const displayName=guest=>showRealNames?(guest.name || guest.nickname):guest.nickname;
- $('rosterHeading').parentElement.nextElementSibling.textContent=showRealNames
+ // Hosts see each guest's real name; the future API will supply it from the database.
+ const displayName=guest=>guest.name;
+ $('rosterHeading').parentElement.nextElementSibling.textContent=event.status==='completed'&&!cancelled
   ? 'Guests who registered for this completed dinner, with dietary needs and recorded attendance.'
-  : 'Guests are shown by anonymous nickname, with dietary needs for each guest and their plus-one.';
+  : 'Guests who signed up for this dinner, with dietary needs for each guest and their plus-one.';
  // Historical dinner details retain attendance in the roster without planning panels.
  document.querySelector('.sidebar').hidden=archived;
  document.querySelector('.dietary-summary').hidden=archived;
@@ -83,7 +83,7 @@ $('keepDinner').addEventListener('click',()=>$('cancelDialog').close());
 $('confirmCancel').addEventListener('click',()=>{cancelled=true;$('cancelDialog').close();render();});
 $('checkInForm').addEventListener('submit',e=>{e.preventDefault();if(!$('checkInForm').reportValidity())return;submitted=true;render();});
 if(simulator){
- const pool=[...original.participants,{id:'extra-a',nickname:'Lively Panda',diet:'Vegan',plusOne:false},{id:'extra-b',nickname:'Brave Turtle',diet:'None',plusOne:false},{id:'extra-c',nickname:'Witty Fox',diet:'None',plusOne:false}];
+ const pool=[...original.participants,{id:'extra-a',name:'Maria Lopez',nickname:'Lively Panda',diet:'Vegan',plusOne:false},{id:'extra-b',name:'Samuel Osei',nickname:'Brave Turtle',diet:'None',plusOne:false},{id:'extra-c',name:'Emily Chen',nickname:'Witty Fox',diet:'None',plusOne:false}];
  function sampleSeats(seats){let used=0;event.participants=[];for(const g of pool){const size=g.plusOne?2:1;if(used+size<=seats){event.participants.push(g);used+=size;}}attendance={};submitted=false;render();}
  $('simScenario').addEventListener('change',e=>sampleSeats(Number(e.target.value)));
  $('simAdd').addEventListener('click',()=>sampleSeats(Math.min(6,seatCount(event)+1)));

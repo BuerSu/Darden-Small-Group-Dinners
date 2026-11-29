@@ -9,13 +9,13 @@ const HOST='demo.host@darden.virginia.edu';
       {id:'guest-100-b', name:'Priya Shah', nickname:'Curious Bee', diet:'None', plusOne:true, plusOneDiet:'Nut allergy'},
       {id:'guest-100-c', name:'Jordan Lee', nickname:'Calm Otter', diet:'Gluten-free', plusOne:false}]},
     {id:'99', hostId:HOST, status:'cancelled', cancelled:true, title:'Global Flavors and Travel Stories', description:'An evening of travel stories and conversations about food and culture. This dinner was cancelled before it took place.', category:'Culture & Global Perspectives', startAt:'2026-10-18T18:30:00-04:00', endAt:'2026-10-18T20:30:00-04:00', location:'Ivy Road Apartments Common Room', capacity:6, participants:[
-      {id:'guest-99-a',nickname:'Thoughtful Fox',diet:'Vegetarian',plusOne:false},
-      {id:'guest-99-b',nickname:'Curious Bee',diet:'None',plusOne:true,plusOneDiet:'Gluten-free'}]},
+      {id:'guest-99-a',name:'Daniel Kim',nickname:'Thoughtful Fox',diet:'Vegetarian',plusOne:false},
+      {id:'guest-99-b',name:'Priya Shah',nickname:'Curious Bee',diet:'None',plusOne:true,plusOneDiet:'Gluten-free'}]},
     {id:'107', hostId:HOST, title:'Books That Changed How I Lead', description:'Bring a book or idea that changed your approach to leadership. We will share stories and practical takeaways.', category:'Ideas, Books & Current Events', startAt:'2027-01-14T19:00:00-05:00', endAt:'2027-01-14T21:00:00-05:00', location:'Pavilion IX, West Lawn', capacity:6, participants:[
-      {id:'guest-107-a', nickname:'Sunny Owl', diet:'Vegetarian', plusOne:false},
-      {id:'guest-107-b', nickname:'Curious Bee', diet:'Nut allergy', plusOne:true, plusOneDiet:'Gluten-free'},
-      {id:'guest-107-c', nickname:'Calm Otter', diet:'None', plusOne:false}]},
-    {id:'108', hostId:HOST, title:'Life After Darden: Moving Cities', description:'Discuss choosing a new city, building community, and settling into life after the MBA.', category:'Interests, Life & Connection', startAt:'2027-01-28T18:30:00-05:00', endAt:'2027-01-28T20:30:00-05:00', location:'Ivy Road Apartments Common Room', capacity:5, participants:[{id:'guest-108-a', nickname:'Thoughtful Fox', diet:'Gluten-free', plusOne:false}]}
+      {id:'guest-107-a', name:'Alex Morgan', nickname:'Sunny Owl', diet:'Vegetarian', plusOne:false},
+      {id:'guest-107-b', name:'Priya Shah', nickname:'Curious Bee', diet:'Nut allergy', plusOne:true, plusOneDiet:'Gluten-free'},
+      {id:'guest-107-c', name:'Jordan Lee', nickname:'Calm Otter', diet:'None', plusOne:false}]},
+    {id:'108', hostId:HOST, title:'Life After Darden: Moving Cities', description:'Discuss choosing a new city, building community, and settling into life after the MBA.', category:'Interests, Life & Connection', startAt:'2027-01-28T18:30:00-05:00', endAt:'2027-01-28T20:30:00-05:00', location:'Ivy Road Apartments Common Room', capacity:5, participants:[{id:'guest-108-a', name:'Daniel Kim', nickname:'Thoughtful Fox', diet:'Gluten-free', plusOne:false}]}
   ];
 
 const $=id=>document.getElementById(id);

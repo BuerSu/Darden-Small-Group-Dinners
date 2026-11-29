@@ -81,15 +81,15 @@ test('completed details retain names and attendance without planning panels', as
   for (const value of ['Alex Morgan', 'Priya Shah', 'Jordan Lee', 'Present', 'Absent', 'Excused Absence']) assert.ok(roster.includes(value));
   for (const selector of ['.sidebar', '.dietary-summary', '#checkInSection']) assert.equal(d.querySelector(selector).hidden, true);
 });
-test('cancelled details preserve anonymous roster and no attendance', async t => {
+test('cancelled details show real guest names and no attendance', async t => {
   const dom = await load(pages[2], '?event=99'); t.after(() => dom.window.close()); const d = dom.window.document;
-  assert.match(d.querySelector('#rosterList').textContent, /Curious Bee/);
+  assert.match(d.querySelector('#rosterList').textContent, /Priya Shah/); assert.doesNotMatch(d.querySelector('#rosterList').textContent, /Curious Bee/);
   assert.equal(d.querySelector('#eventStatus').textContent, 'Cancelled');
   assert.ok([...d.querySelectorAll('#rosterList td:last-child')].every(cell => cell.textContent === 'Not applicable'));
 });
 test('upcoming detail update and cancellation dialogs still work', async t => {
   const dom = await load(pages[2], '?event=107'); t.after(() => dom.window.close()); const w = dom.window, d = w.document, $ = id => d.getElementById(id);
-  assert.match($('rosterList').textContent, /Sunny Owl/); $('updateDinner').click(); assert.equal($('editDialog').open, true);
+  assert.match($('rosterList').textContent, /Alex Morgan/); assert.doesNotMatch($('main').textContent, /Sunny Owl/); $('updateDinner').click(); assert.equal($('editDialog').open, true);
   $('editDescription').value = 'Updated sample'; $('editDinnerForm').dispatchEvent(new w.Event('submit', {cancelable:true}));
   assert.equal($('eventDescription').textContent, 'Updated sample'); $('cancelDinner').click(); $('confirmCancel').click();
   assert.equal($('eventStatus').textContent, 'Cancelled');

@@ -27,7 +27,7 @@ document.getElementById('dinnerDetailsView').innerHTML = `
 
         <section class="card" aria-labelledby="rosterHeading">
           <div class="section-title"><h2 id="rosterHeading">Guest roster &amp; dietary needs</h2><span class="badge" id="guestCount"></span></div>
-          <p class="section-intro">Guests are shown by anonymous nickname, with dietary needs for each guest and their plus-one.</p>
+          <p class="section-intro">Guests who signed up for this dinner, with dietary needs for each guest and their plus-one.</p>
           <div class="table-wrap">
             <table>
               <caption>Registered guests, dietary requirements, and attendance</caption>
