@@ -76,17 +76,20 @@
           </div>
           <fieldset class="address-group">
             <legend>Full Event Address <span class="required">*</span></legend>
-            <p class="field-hint">The public event listing shows only city, state and ZIP. Full addresses must be protected by server-side access controls in production.</p>
-            <div><label for="address1" class="field-label">Street address <span class="required">*</span></label><input id="address1" autocomplete="address-line1" placeholder="Street number and name" class="field-control"></div>
-            <div><label for="address2" class="field-label">Apartment / suite / building <span class="required">*</span></label><input id="address2" autocomplete="address-line2" placeholder="Unit or room" class="field-control"></div>
+            <p class="field-hint">Students browsing dinners see only the street name, city, state and ZIP. The street number and apartment are shown only to guests after they sign up.</p>
+            <div class="field-grid">
+              <div><label for="streetNumber" class="field-label">Street number <span class="required">*</span></label><input id="streetNumber" placeholder="123" maxlength="20" class="field-control"></div>
+              <div><label for="streetName" class="field-label">Street name <span class="required">*</span></label><input id="streetName" placeholder="Main Street" maxlength="200" class="field-control"></div>
+            </div>
+            <div><label for="address2" class="field-label">Apartment / suite / building (if applicable)</label><input id="address2" autocomplete="address-line2" placeholder="Unit or room" maxlength="50" class="field-control"></div>
             <div class="field-grid">
               <div><label for="city" class="field-label">City <span class="required">*</span></label><input id="city" autocomplete="address-level2" placeholder="Charlottesville" class="field-control"></div>
               <div><label for="state" class="field-label">State <span class="required">*</span></label><input id="state" autocomplete="address-level1" value="VA" maxlength="2" class="field-control"></div>
               <div><label for="zip" class="field-label">ZIP code <span class="required">*</span></label><input id="zip" autocomplete="postal-code" inputmode="numeric" placeholder="22903" maxlength="10" class="field-control"></div>
               <div><label for="country" class="field-label">Country <span class="required">*</span></label><input id="country" value="USA" readonly="" class="field-control"></div>
             </div>
-            <p id="locationError" class="hidden field-error">All address fields are required: street address, apartment / suite / building, city, two-letter state, and valid ZIP code.</p>
-            <p class="field-hint">Public location: city, state, and ZIP code only. No map service is required.</p>
+            <p id="locationError" class="hidden field-error">Street number, street name, city, two-letter state, and valid ZIP code are required.</p>
+            <p class="field-hint">Public location: street name, city, state, and ZIP code. No map service is required.</p>
           </fieldset>
           <div>
             <label for="capacity" class="field-label">Number of Spots (minimum 3 guests, maximum 10 guests) <span class="required">*</span></label>

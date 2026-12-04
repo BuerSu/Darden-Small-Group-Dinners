@@ -44,7 +44,7 @@ const showToast = window.AppUI.toast;
     }
     function resetToDefaults() { resetForm(); showToast('Form cleared.','info'); }
     function clearErrors() {
-      for (const id of ['category','theme','description','eventDate','timeToggle','address1','address2','city','state','zip','capacity']) $(id).classList.remove('border-red-500');
+      for (const id of ['category','theme','description','eventDate','timeToggle','streetNumber','streetName','address2','city','state','zip','capacity']) $(id).classList.remove('border-red-500');
       for (const id of ['categoryError','themeError','descriptionError','dateError','locationError','capacityError','bannerError']) $(id).classList.add('hidden');
     }
     function markError(field, error, message, errors) {
@@ -55,7 +55,7 @@ const showToast = window.AppUI.toast;
       const errors=[];
       const category=$('category').value, theme=$('theme').value.trim(), description=$('description').value.trim();
       const dateTime=$('dateTime').value, utc=easternToUTC(dateTime);
-      const address1=$('address1').value.trim(), address2=$('address2').value.trim();
+      const streetNumber=$('streetNumber').value.trim(), streetName=$('streetName').value.trim(), address2=$('address2').value.trim();
       const city=$('city').value.trim(), state=$('state').value.trim().toUpperCase(), zip=$('zip').value.trim();
       const capacity=Number($('capacity').value);
       if (!category) markError('category','categoryError','Topic category is required.',errors);
@@ -66,13 +66,13 @@ const showToast = window.AppUI.toast;
         $('timeToggle').classList.add('border-red-500');
       }
       const addressInvalid = [
-        ['address1', !address1], ['address2', !address2], ['city', !city],
+        ['streetNumber', !streetNumber], ['streetName', !streetName], ['city', !city],
         ['state', !/^[A-Z]{2}$/.test(state)], ['zip', !/^\d{5}(-\d{4})?$/.test(zip)]
       ];
       if (addressInvalid.some(([, invalid]) => invalid)) {
         addressInvalid.forEach(([id, invalid]) => { if (invalid) $(id).classList.add('border-red-500'); });
         $('locationError').classList.remove('hidden');
-        errors.push('All address fields are required, including apartment / suite / building. State must have two letters and ZIP must be valid.');
+        errors.push('Street number, street name, city, state and ZIP are required. State must have two letters and ZIP must be valid.');
       }
       if (!$('capacity').value || !Number.isInteger(capacity) || capacity<3 || capacity>10) markError('capacity','capacityError','Capacity must be between 3 and 10 guests.',errors);
       if (errors.length) {
@@ -82,7 +82,7 @@ const showToast = window.AppUI.toast;
       try {
         const events = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
         if (!Array.isArray(events)) throw new Error('Invalid saved events');
-        events.unshift({id:Date.now(),category,theme,description,dateTime,dateUTC:utc.toISOString(),address1,address2,city,state,zip,country:'USA',capacity,filled:0});
+        events.unshift({id:Date.now(),category,theme,description,dateTime,dateUTC:utc.toISOString(),streetNumber,streetName,address2,city,state,zip,country:'USA',capacity,filled:0});
         localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
       } catch(err) {
         showToast('Unable to save in this browser. Check that browser storage is available and try again.','error'); return;

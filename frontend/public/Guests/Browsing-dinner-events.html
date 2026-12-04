@@ -7,6 +7,7 @@
   <title>Browse dinners | Darden Small Group Dinners</title>
   <link rel="stylesheet" href="../assets/css/styles.css">
   <script defer src="../assets/js/components/site-shell.js"></script>
+  <script defer src="../assets/js/api/client.js"></script>
   <script defer src="../assets/js/pages/browse-dinners.js"></script>
 </head>
 <body data-page="browse">
@@ -22,9 +23,6 @@
             <label for="themeFilter" class="field-label">Theme / Topic</label>
             <select id="themeFilter" class="field-control">
               <option value="">All topics</option>
-              <option>Career &amp; Professional Life</option><option>Darden &amp; MBA Life</option>
-              <option>Ideas, Books &amp; Current Events</option><option>Culture &amp; Global Perspectives</option>
-              <option>Interests, Life &amp; Connection</option><option>Others</option>
             </select>
           </div>
           <div>
@@ -61,7 +59,6 @@
           <span class="badge" id="resultCount" role="status"></span>
         </div>
         <div id="dinnersContainer" class="browse-list"></div>
-        <p class="section-intro">UI preview with sample dinners. <button type="button" id="resetDemo" class="text-button">Reset demo data</button></p>
       </section>
     </div>
   </main>
@@ -72,6 +69,6 @@
     <div class="event-actions"><button type="button" class="button secondary" id="closeDetails">Close</button></div>
   </dialog>
   <footer class="site-footer" data-site-footer></footer>
-  <noscript><p class="page">Enable JavaScript to use this interactive prototype. <a href="../Hosts/host-dashboard.html">Host dashboard</a> · <a href="../Hosts/Creating-a-dinner-event.html">Create a dinner</a></p></noscript>
+  <noscript><p class="page">Enable JavaScript to browse dinners. <a href="../Hosts/host-dashboard.html">Host dashboard</a> · <a href="../Hosts/Creating-a-dinner-event.html">Create a dinner</a></p></noscript>
 </body>
 </html>
