@@ -12,19 +12,21 @@ npm run dev
 
 Open <http://localhost:3000>. No dependency installation is required to preview the frontend. Stop the server with Ctrl+C.
 
-You can also open `frontend/public/host-dashboard.html` directly. Keep the assets folder with the pages. Browser storage behavior can differ when opening files from disk, so the development server is preferred.
+You can also open `frontend/public/Hosts/host-dashboard.html` directly. Keep the assets folder with the pages. Browser storage behavior can differ when opening files from disk, so the development server is preferred.
 
 ## Where things belong
 
 ```text
 frontend/
   public/                     # Everything the browser may download
-    host-dashboard.html
-    Creating-a-dinner-event.html
-    dinner-event-details.html
-    dinner-event-details-simulator.html
-    Browsing-dinner-events.html
-    assets/
+    Hosts/                    # Pages for dinner hosts
+      host-dashboard.html
+      Creating-a-dinner-event.html
+      dinner-event-details.html
+      dinner-event-details-simulator.html
+    Guests/                   # Pages for students joining dinners
+      Browsing-dinner-events.html
+    assets/                   # Shared by both folders; pages link to it as ../assets/
       css/styles.css          # One shared design system
       js/
         components/           # Shared header, footer, navigation, detail view
@@ -68,7 +70,7 @@ README.md
 | Browse dinners filters and details pop-up | `frontend/public/assets/js/pages/browse-dinners.js` |
 | Prototype data and display helpers | `frontend/public/assets/js/data/demo-data.js` |
 
-All HTML filenames are preserved. Relative links and script paths have been updated. The simulator remains optional.
+Host pages are in `frontend/public/Hosts/` and guest pages in `frontend/public/Guests/`. Both link to the shared `assets/` folder as `../assets/`. The simulator remains optional.
 
 ## Backend status
 

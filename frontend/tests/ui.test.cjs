@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM, requestInterceptor, VirtualConsole } = require('jsdom');
 const root = path.resolve(__dirname, '../public');
-const pages = ['host-dashboard.html', 'Creating-a-dinner-event.html', 'dinner-event-details.html', 'dinner-event-details-simulator.html'];
+const pages = ['Hosts/host-dashboard.html', 'Hosts/Creating-a-dinner-event.html', 'Hosts/dinner-event-details.html', 'Hosts/dinner-event-details-simulator.html'];
 const localResources = { interceptors: [requestInterceptor(request => {
   const parsed = new URL(request.url);
   assert.equal(parsed.origin, 'https://darden.test', 'No third-party runtime requests');
@@ -32,7 +32,7 @@ async function load(file, query = '') {
 for (const file of pages) test(`${file}: shared shell and local assets`, async t => {
   const dom = await load(file); t.after(() => dom.window.close()); const d = dom.window.document;
   assert.equal(d.querySelectorAll('link[rel=stylesheet]').length, 1);
-  assert.equal(d.querySelector('link[rel=stylesheet]').getAttribute('href'), 'assets/css/styles.css');
+  assert.equal(d.querySelector('link[rel=stylesheet]').getAttribute('href'), '../assets/css/styles.css');
   assert.equal(d.querySelectorAll('style,[style],script:not([src])').length, 0);
   assert.equal(d.querySelectorAll('header').length, 1); assert.equal(d.querySelectorAll('footer').length, 1);
   assert.equal(d.querySelectorAll('h1').length, 1);
@@ -103,8 +103,8 @@ test('simulator shares details and records excused absence', async t => {
   d.getElementById('simReset').click(); assert.equal(d.getElementById('simStage').textContent, 'Before dinner');
 });
 test('browse page uses shared styles, filters by topic, and shows the description pop-up', async t => {
-  const dom = await load('Browsing-dinner-events.html'); t.after(() => dom.window.close()); const w = dom.window, d = w.document, $ = id => d.getElementById(id);
-  assert.equal(d.querySelector('link[rel=stylesheet]').getAttribute('href'), 'assets/css/styles.css');
+  const dom = await load('Guests/Browsing-dinner-events.html'); t.after(() => dom.window.close()); const w = dom.window, d = w.document, $ = id => d.getElementById(id);
+  assert.equal(d.querySelector('link[rel=stylesheet]').getAttribute('href'), '../assets/css/styles.css');
   assert.equal(d.querySelectorAll('style,[style],script:not([src])').length, 0);
   assert.equal($('dateFrom').min, $('dateTo').min); assert.match($('dateFrom').min, /^\d{4}-\d{2}-\d{2}$/);
   w.localStorage.setItem('darden-sgd-events', JSON.stringify([

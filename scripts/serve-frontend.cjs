@@ -12,7 +12,7 @@ const server = http.createServer(async (request, response) => {
   if (!['GET', 'HEAD'].includes(request.method)) { response.writeHead(405, {Allow:'GET, HEAD'}); response.end(); return; }
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-    const file = path.resolve(root, '.' + (pathname === '/' ? '/host-dashboard.html' : pathname));
+    const file = path.resolve(root, '.' + (pathname === '/' ? '/Hosts/host-dashboard.html' : pathname));
     if (!file.startsWith(root + path.sep) || pathname.split('/').some(part => part.startsWith('.'))) {
       response.writeHead(404); response.end('Not found'); return;
     }

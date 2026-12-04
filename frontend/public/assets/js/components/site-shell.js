@@ -3,14 +3,14 @@
   'use strict';
   const page = document.body.dataset.page;
   const links = [
-    ['dashboard', 'host-dashboard.html', 'Host dashboard'],
-    ['create', 'Creating-a-dinner-event.html', 'Create a dinner'],
-    ['simulator', 'dinner-event-details-simulator.html', 'Simulator']
+    ['dashboard', '../Hosts/host-dashboard.html', 'Host dashboard'],
+    ['create', '../Hosts/Creating-a-dinner-event.html', 'Create a dinner'],
+    ['simulator', '../Hosts/dinner-event-details-simulator.html', 'Simulator']
   ];
   const header = document.querySelector('[data-site-header]');
   header.innerHTML = `
     <div class="header-inner">
-      <a class="brand" href="host-dashboard.html" aria-label="Darden Small Group Dinners home">
+      <a class="brand" href="../Hosts/host-dashboard.html" aria-label="Darden Small Group Dinners home">
         <span class="brand-mark" aria-hidden="true">D</span>
         <span><span class="brand-name">Darden Small Group Dinners</span><span class="brand-subtitle">Good conversation. Meaningful connections.</span></span>
       </a>
