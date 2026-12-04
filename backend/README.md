@@ -1,8 +1,8 @@
-# Backend — reserved for the API phase
+# Backend
 
-No backend application, API endpoint, database pool, or authentication has been implemented in this reorganization. The current `npm run dev` command serves the frontend only.
+A small Express app that serves `frontend/public` and the `/api` endpoints from one address. Start it with `npm start`. `npm run dev` still serves the frontend only, without the API.
 
-Use JavaScript/Node.js when implementing the backend. A small Express app can be added later without changing the frontend folder structure.
+Implemented so far: `GET /api/dinners` (Browse dinners), a `pg` database pool, and demo-only sign-in (`AUTH_MODE=demo`). Host workflows and real Supabase Auth sign-in are not built yet.
 
 ## Responsibilities
 
@@ -20,4 +20,4 @@ Use JavaScript/Node.js when implementing the backend. A small Express app can be
 
 The controller is the HTTP entry point for business operations. Services keep that controller readable by holding rules such as hosting eligibility and whether guest names may be revealed. The backend must enforce these rules even if the UI also disables an action.
 
-Create a real `.env` from `.env.example` only when the backend is implemented. Do not commit it. Configure environment loading explicitly at that time; the static frontend server does not read this file.
+Create a real `.env` from `.env.example` and never commit it. `src/server.js` loads it with `process.loadEnvFile`; the static frontend server does not read this file.

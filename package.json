@@ -4,8 +4,14 @@
   "description": "Darden dinner application: static frontend and reserved backend structure",
   "scripts": {
     "dev": "node scripts/serve-frontend.cjs",
-    "test": "node --test frontend/tests/*.test.cjs",
-    "test:frontend": "node --test frontend/tests/*.test.cjs"
+    "start": "node backend/src/server.js",
+    "test": "node --test frontend/tests/*.test.cjs backend/tests/*.test.cjs",
+    "test:frontend": "node --test frontend/tests/*.test.cjs",
+    "test:backend": "node --test backend/tests/*.test.cjs"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "pg": "8.23.1"
   },
   "devDependencies": {
     "jsdom": "31.0.1"

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM, requestInterceptor, VirtualConsole } = require('jsdom');
 const root = path.resolve(__dirname, '../public');
-const pages = ['host-dashboard.html', 'Creating-a-dinner-event.html', 'dinner-event-details.html', 'dinner-event-details-simulator.html'];
+const pages = ['Hosts/host-dashboard.html', 'Hosts/Creating-a-dinner-event.html', 'Hosts/dinner-event-details.html', 'Hosts/dinner-event-details-simulator.html'];
 const localResources = { interceptors: [requestInterceptor(request => {
   const parsed = new URL(request.url);
   assert.equal(parsed.origin, 'https://darden.test', 'No third-party runtime requests');
@@ -12,7 +12,7 @@ const localResources = { interceptors: [requestInterceptor(request => {
   assert.ok(target.startsWith(root + path.sep));
   return new Response(fs.readFileSync(target), { headers: { 'Content-Type': target.endsWith('.css') ? 'text/css' : 'application/javascript' } });
 })] };
-async function load(file, query = '') {
+async function load(file, query = '', api) {
   const errors = [];
   const console = new VirtualConsole(); console.on('jsdomError', error => errors.push(error));
   const dom = new JSDOM(fs.readFileSync(path.join(root, file), 'utf8'), {
@@ -20,6 +20,7 @@ async function load(file, query = '') {
     pretendToBeVisual: true, virtualConsole: console,
     beforeParse(window) {
       window.structuredClone = structuredClone;
+      if (api) window.fetch = async url => ({ ok: true, status: 200, json: async () => api(url) });
       window.HTMLElement.prototype.scrollIntoView = function () {};
       window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
       window.HTMLDialogElement.prototype.close = function () { this.open = false; };
@@ -32,7 +33,7 @@ async function load(file, query = '') {
 for (const file of pages) test(`${file}: shared shell and local assets`, async t => {
   const dom = await load(file); t.after(() => dom.window.close()); const d = dom.window.document;
   assert.equal(d.querySelectorAll('link[rel=stylesheet]').length, 1);
-  assert.equal(d.querySelector('link[rel=stylesheet]').getAttribute('href'), 'assets/css/styles.css');
+  assert.equal(d.querySelector('link[rel=stylesheet]').getAttribute('href'), '../assets/css/styles.css');
   assert.equal(d.querySelectorAll('style,[style],script:not([src])').length, 0);
   assert.equal(d.querySelectorAll('header').length, 1); assert.equal(d.querySelectorAll('footer').length, 1);
   assert.equal(d.querySelectorAll('h1').length, 1);
@@ -63,7 +64,7 @@ test('creation form quarter-hour selection, required description, clear and save
   const dom = await load(pages[1]); t.after(() => dom.window.close()); const w = dom.window, d = w.document, $ = id => d.getElementById(id);
   $('timeToggle').click(); $('timeHour').value = '7'; $('timePeriod').value = 'PM';
   d.querySelector('[data-minute="30"]').click(); assert.equal($('timePanel').hidden, true);
-  const values = {theme:'Test dinner', description:'', eventDate:'2099-07-15', address1:'100 Main Street', address2:'Building A', city:'Charlottesville', state:'VA', zip:'22903', capacity:'6'};
+  const values = {theme:'Test dinner', description:'', eventDate:'2099-07-15', streetNumber:'100', streetName:'Main Street', address2:'', city:'Charlottesville', state:'VA', zip:'22903', capacity:'6'};
   for (const [id, value] of Object.entries(values)) $(id).value = value;
   $('category').selectedIndex = 1; $('eventDate').dispatchEvent(new w.Event('change'));
   $('createDinnerForm').dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true }));
@@ -102,22 +103,42 @@ test('simulator shares details and records excused absence', async t => {
   assert.match(d.getElementById('attendanceSummary').textContent, /0 absent · 3 excused/);
   d.getElementById('simReset').click(); assert.equal(d.getElementById('simStage').textContent, 'Before dinner');
 });
-test('browse page uses shared styles, filters by topic, and shows the description pop-up', async t => {
-  const dom = await load('Browsing-dinner-events.html'); t.after(() => dom.window.close()); const w = dom.window, d = w.document, $ = id => d.getElementById(id);
-  assert.equal(d.querySelector('link[rel=stylesheet]').getAttribute('href'), 'assets/css/styles.css');
+test('browse page loads dinners from the API, filters them, and shows the description pop-up', async t => {
+  const requests = [];
+  const dinner = (id, title, category, seatsTaken, capacity, extra = {}) => ({id, title, category, description: title + '.', location: 'Pavilion IX',
+    startsAt: '2099-07-15T23:00:00.000Z', endsAt: '2099-07-16T01:00:00.000Z', signupDeadline: '2099-07-14T23:00:00.000Z',
+    capacity, seatsTaken, seatsLeft: Math.max(capacity - seatsTaken, 0), isFull: seatsTaken >= capacity, isHost: false, isRegistered: false, ...extra});
+  const dinners = [dinner('a1', 'Open dinner', 'Darden & MBA Life', 2, 6, {description: 'Line one.\nLine two.'}),
+    dinner('b2', 'Full dinner', 'Other', 4, 4), dinner('c3', 'My own dinner', 'Other', 1, 6, {isHost: true})];
+  const dom = await load('Guests/Browsing-dinner-events.html', '', url => { requests.push(url); return { dinners }; });
+  t.after(() => dom.window.close()); const w = dom.window, d = w.document, $ = id => d.getElementById(id);
+  await new Promise(resolve => w.setTimeout(resolve, 0));
+  assert.deepEqual(requests, ['/api/dinners']);
+  assert.equal(d.querySelector('link[rel=stylesheet]').getAttribute('href'), '../assets/css/styles.css');
   assert.equal(d.querySelectorAll('style,[style],script:not([src])').length, 0);
   assert.equal($('dateFrom').min, $('dateTo').min); assert.match($('dateFrom').min, /^\d{4}-\d{2}-\d{2}$/);
-  w.localStorage.setItem('darden-sgd-events', JSON.stringify([
-    {id:1, theme:'Open dinner', category:'Darden & MBA Life', description:'Line one.\nLine two.', dateTime:'2099-07-15T19:00', location:'Pavilion IX', capacity:6, filled:2},
-    {id:2, theme:'Full dinner', category:'Others', description:'Full.', dateTime:'2099-07-16T19:00', location:'Pavilion IX', capacity:4, filled:4}]));
-  w.dispatchEvent(new w.Event('pageshow'));
-  assert.equal(d.querySelectorAll('.browse-dinner').length, 1);
+  assert.deepEqual([...$('themeFilter').options].map(o => o.value), ['', 'Darden & MBA Life', 'Other']);
+  assert.equal(d.querySelectorAll('.browse-dinner').length, 2); assert.match($('dinnersContainer').textContent, /You're hosting/);
+  assert.match($('dinnersContainer').textContent, /Jul 15/);
   $('showFull').checked = true; $('showFull').dispatchEvent(new w.Event('change'));
-  assert.equal(d.querySelectorAll('.browse-dinner').length, 2);
-  $('themeFilter').value = 'Others'; $('themeFilter').dispatchEvent(new w.Event('change'));
-  assert.equal(d.querySelectorAll('.browse-dinner').length, 1); assert.match($('dinnersContainer').textContent, /Dinner Full/);
+  assert.equal(d.querySelectorAll('.browse-dinner').length, 3);
+  $('themeFilter').value = 'Other'; $('themeFilter').dispatchEvent(new w.Event('change'));
+  assert.equal(d.querySelectorAll('.browse-dinner').length, 2); assert.match($('dinnersContainer').textContent, /Dinner Full/);
+  $('timeFilter').value = 'late'; $('timeFilter').dispatchEvent(new w.Event('change'));
+  assert.equal(d.querySelectorAll('.browse-dinner').length, 0, '23:00 UTC is 7 PM Eastern, not 8 PM or later');
   $('clearFilters').click(); d.querySelector('.view-details').click();
   assert.equal($('detailsDialog').open, true);
   assert.equal($('detailsTitle').textContent, 'Open dinner'); assert.equal($('detailsDescription').textContent, 'Line one.\nLine two.');
   $('closeDetails').click(); assert.equal($('detailsDialog').open, false);
+});
+test('browse page shows an empty state, and an error with a retry button when the API fails', async t => {
+  const dom = await load('Guests/Browsing-dinner-events.html', '', () => ({ dinners: [] }));
+  t.after(() => dom.window.close()); const w = dom.window, d = w.document;
+  await new Promise(resolve => w.setTimeout(resolve, 0));
+  assert.match(d.getElementById('dinnersContainer').textContent, /No upcoming dinners yet/);
+  w.fetch = async () => ({ ok: false, status: 500, json: async () => ({ error: 'Something went wrong.' }) });
+  w.dispatchEvent(Object.assign(new w.Event('pageshow'), { persisted: true }));
+  await new Promise(resolve => w.setTimeout(resolve, 0));
+  assert.match(d.getElementById('dinnersContainer').textContent, /Could not load dinners[\s\S]*Something went wrong/);
+  assert.ok(d.getElementById('retryLoad'));
 });
