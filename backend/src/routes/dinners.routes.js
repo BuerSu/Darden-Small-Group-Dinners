@@ -4,6 +4,9 @@ const dinnersController = require('../controllers/dinners.controller');
 
 const router = express.Router();
 
+// One resource, one path: POST /api/dinners creates what GET /api/dinners lists.
+// There is no separate /api/host/dinners — the host is the signed-in user.
 router.get('/dinners', requireUser, dinnersController.listAvailableDinners);
+router.post('/dinners', requireUser, dinnersController.createDinner);
 
 module.exports = router;
