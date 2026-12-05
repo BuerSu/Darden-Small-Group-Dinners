@@ -34,5 +34,12 @@
     return created;
   }
 
-  window.AppAPI = { listAvailableDinners, createDinner };
+  // One dinner with its guest roster, dietary needs, and attendance.
+  // The server decides what this user may see (real names for the host only).
+  async function getDinnerDetails(id) {
+    const { dinner } = await getJson(`/api/dinners/${encodeURIComponent(id)}`);
+    return dinner;
+  }
+
+  window.AppAPI = { listAvailableDinners, createDinner, getDinnerDetails };
 })();

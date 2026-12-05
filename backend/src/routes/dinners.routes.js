@@ -8,5 +8,6 @@ const router = express.Router();
 // There is no separate /api/host/dinners — the host is the signed-in user.
 router.get('/dinners', requireUser, dinnersController.listAvailableDinners);
 router.post('/dinners', requireUser, dinnersController.createDinner);
+router.get('/dinners/:id', requireUser, dinnersController.getDinnerDetails);
 
 module.exports = router;

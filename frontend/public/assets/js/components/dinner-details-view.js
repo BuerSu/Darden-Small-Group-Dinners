@@ -1,5 +1,5 @@
-/* Shared markup for dinner details and the optional simulator.
- * Update this template once to update both pages.
+/* Shared markup for the dinner details page. The dinner is loaded from the
+ * API by pages/dinner-details.js; no dinner data lives in this template.
  */
 document.getElementById('dinnerDetailsView').innerHTML = `
 <div class="layout">
@@ -56,7 +56,6 @@ document.getElementById('dinnerDetailsView').innerHTML = `
           <div class="complete-panel" id="checkInComplete" role="status" hidden="">
             <p class="complete-title"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 3 3 5-6"></path></svg>Attendance recorded</p>
             <p id="attendanceSummary"></p>
-            <p>Sample attendance record for this dinner.</p>
           </div>
           <p class="form-message" id="checkInMessage" role="alert" hidden=""></p>
         </section>
@@ -87,7 +86,7 @@ document.getElementById('dinnerDetailsView').innerHTML = `
   </dialog>
 <dialog id="cancelDialog" aria-labelledby="cancelHeading">
     <h2 id="cancelHeading">Cancel this dinner?</h2>
-    <p class="section-intro">This previews the cancelled state. No dinner or sign-up data will be changed. Reload this page to restore the sample.</p>
+    <p class="section-intro">This previews the cancelled state. Cancelling has no API yet, so no dinner data will be changed.</p>
     <div class="event-actions"><button class="button secondary" type="button" id="keepDinner">Keep dinner</button><button class="button" type="button" id="confirmCancel">Yes, cancel dinner</button></div>
     <p id="cancelError" role="alert" hidden=""></p>
   </dialog>
