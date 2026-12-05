@@ -12,4 +12,28 @@ async function listAvailableDinners(req, res, next) {
   }
 }
 
-module.exports = { listAvailableDinners };
+// POST /api/dinners — the signed-in student creates a dinner they host.
+// The host always comes from requireUser (req.user.id), never from the body.
+async function createDinner(req, res, next) {
+  try {
+    const dinner = await dinnersService.createDinner(req.user.id, req.body);
+    res.status(201).set('Cache-Control', 'no-store');
+    res.json({ dinner });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// GET /api/dinners/:id — one dinner with its guest roster, dietary needs and
+// attendance. The service decides what this user may see.
+async function getDinnerDetails(req, res, next) {
+  try {
+    const dinner = await dinnersService.getDinnerDetails(req.user.id, req.params.id);
+    res.set('Cache-Control', 'no-store');
+    res.json({ dinner });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { listAvailableDinners, createDinner, getDinnerDetails };
