@@ -260,4 +260,4 @@ async function createDinner(hostId, input, now = new Date()) {
   return toCreatedDinner(row);
 }
 
-module.exports = { listAvailableDinners, listTopicCategories, validateCreateDinner, createDinner, getDinnerDetails };
+module.exports = { listAvailableDinners, listTopicCategories, formatLocation, validateCreateDinner, createDinner, getDinnerDetails };

@@ -28,6 +28,12 @@
     return { dinners, topics };
   }
 
+  // Dinners the signed-in user hosts: upcoming (soonest first) and past (most recent first).
+  async function listHostedDinners() {
+    const { upcoming, past } = await getJson('/api/host/dinners');
+    return { upcoming, past };
+  }
+
   // Create a dinner the signed-in student hosts. Returns the created dinner.
   async function createDinner(dinner) {
     const { dinner: created } = await postJson('/api/dinners', dinner);
@@ -41,5 +47,5 @@
     return dinner;
   }
 
-  window.AppAPI = { listAvailableDinners, createDinner, getDinnerDetails };
+  window.AppAPI = { listAvailableDinners, listHostedDinners, createDinner, getDinnerDetails };
 })();

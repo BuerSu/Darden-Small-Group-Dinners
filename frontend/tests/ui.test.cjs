@@ -30,8 +30,10 @@ async function load(file, query = '', api) {
   assert.deepEqual(errors.map(e => e.message), []);
   return dom;
 }
+// The dashboard loads its dinners from the API; give it an empty list here.
+const apiFor = file => file === 'Hosts/host-dashboard.html' ? () => ({ upcoming: [], past: [] }) : undefined;
 for (const file of pages) test(`${file}: shared shell and local assets`, async t => {
-  const dom = await load(file); t.after(() => dom.window.close()); const d = dom.window.document;
+  const dom = await load(file, '', apiFor(file)); t.after(() => dom.window.close()); const d = dom.window.document;
   assert.equal(d.querySelectorAll('link[rel=stylesheet]').length, 1);
   assert.equal(d.querySelector('link[rel=stylesheet]').getAttribute('href'), '../assets/css/styles.css');
   assert.equal(d.querySelectorAll('style,[style],script:not([src])').length, 0);
@@ -45,7 +47,7 @@ for (const file of pages) test(`${file}: shared shell and local assets`, async t
   const ids = [...d.querySelectorAll('[id]')].map(el => el.id); assert.equal(new Set(ids).size, ids.length);
 });
 test('mobile menu opens, closes on Escape, restores focus, and dismisses outside', async t => {
-  const dom = await load(pages[0]); t.after(() => dom.window.close()); const { document: d, KeyboardEvent } = dom.window;
+  const dom = await load(pages[0], '', apiFor(pages[0])); t.after(() => dom.window.close()); const { document: d, KeyboardEvent } = dom.window;
   const toggle = d.querySelector('.menu-toggle');
   // jsdom does not emulate a mobile viewport; expose the mobile control for this interaction check.
   toggle.style.display = 'inline-flex'; toggle.click(); assert.equal(toggle.getAttribute('aria-expanded'), 'true');
@@ -53,12 +55,44 @@ test('mobile menu opens, closes on Escape, restores focus, and dismisses outside
   assert.equal(toggle.getAttribute('aria-expanded'), 'false'); assert.equal(d.activeElement, toggle);
   toggle.click(); d.querySelector('h1').click(); assert.equal(toggle.getAttribute('aria-expanded'), 'false');
 });
-test('dashboard retains upcoming and past dinners without summary counts', async t => {
-  const dom = await load(pages[0]); t.after(() => dom.window.close()); const d = dom.window.document;
+// What GET /api/host/dinners returns: already split and sorted by the server.
+const hostedDinner = (id, outcome, extra = {}) => ({ id, title: `Dinner ${id}`, category: 'Other', location: '1 Main St, Charlottesville, VA 22903',
+  startsAt: '2099-07-15T23:00:00.000Z', endsAt: '2099-07-16T01:00:00.000Z', capacity: 6, seatsTaken: 3,
+  status: outcome === 'Cancelled' ? 'cancelled' : outcome ? 'completed' : 'open', outcome, ...extra });
+const hostedDinners = () => ({ upcoming: [hostedDinner('u1', null), hostedDinner('u2', null)],
+  past: [hostedDinner('p1', 'Completed'), hostedDinner('p2', 'Cancelled')] });
+test('dashboard shows the host\'s upcoming and past dinners from the API without summary counts', async t => {
+  const requests = [];
+  const dom = await load(pages[0], '', url => { requests.push(url); return hostedDinners(); });
+  t.after(() => dom.window.close()); const d = dom.window.document;
+  await new Promise(resolve => dom.window.setTimeout(resolve, 0));
+  assert.deepEqual(requests, ['/api/host/dinners']);
   assert.equal(d.querySelectorAll('#eventsList .dinner-link').length, 2);
+  assert.equal(d.querySelector('#eventsList .dinner-link').getAttribute('href'), 'dinner-event-details.html?event=u1');
+  assert.match(d.querySelector('#eventsList').textContent, /3 \/ 6 seats/);
   assert.equal(d.querySelectorAll('#pastEventsList .dinner-link').length, 2);
   assert.match(d.querySelector('#pastEventsList').textContent, /Completed/); assert.match(d.querySelector('#pastEventsList').textContent, /Cancelled/);
   assert.equal(d.querySelector('#summary'), null);
+  assert.doesNotMatch(d.body.textContent, /sample dinners/);
+  assert.equal(d.querySelector('h1').textContent, 'Dinners hosted by me');
+  assert.deepEqual([...d.querySelectorAll('#pastEventsList .badge')].map(b => b.className), ['badge complete', 'badge cancelled']);
+  assert.equal(d.querySelector('script[src*="demo-data"]'), null);
+});
+test('dashboard shows empty states, and an error with a retry button when the API fails', async t => {
+  const dom = await load(pages[0], '', () => ({ upcoming: [], past: [] }));
+  t.after(() => dom.window.close()); const w = dom.window, d = w.document;
+  await new Promise(resolve => w.setTimeout(resolve, 0));
+  assert.match(d.getElementById('eventsList').textContent, /No upcoming dinners yet/);
+  assert.match(d.getElementById('pastEventsList').textContent, /No past dinners yet/);
+  // Returning via the Back button reloads; this time the server fails.
+  w.fetch = async () => ({ ok: false, status: 500, json: async () => ({ error: 'Something went wrong.' }) });
+  const back = new w.Event('pageshow'); Object.defineProperty(back, 'persisted', { value: true }); w.dispatchEvent(back);
+  await new Promise(resolve => w.setTimeout(resolve, 0));
+  assert.match(d.getElementById('eventsList').textContent, /Could not load your dinners\. Something went wrong\./);
+  w.fetch = async () => ({ ok: true, status: 200, json: async () => hostedDinners() });
+  d.querySelector('#eventsList button').click();
+  await new Promise(resolve => w.setTimeout(resolve, 0));
+  assert.equal(d.querySelectorAll('#eventsList .dinner-link').length, 2);
 });
 test('creation form quarter-hour selection, required description, clear and save via the API', async t => {
   const dom = await load(pages[1]); t.after(() => dom.window.close()); const w = dom.window, d = w.document, $ = id => d.getElementById(id);

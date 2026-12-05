@@ -36,8 +36,39 @@ const AVAILABLE_DINNERS_SQL = `
   ORDER BY d.starts_at, d.id
   LIMIT $2`;
 
+// Every dinner one host created, any status, newest first. Seats are counted the same way.
+const HOSTED_DINNERS_SQL = `
+  SELECT d.id,
+         d.title,
+         d.topic_category,
+         d.street_number,
+         d.street_name,
+         d.unit,
+         d.city,
+         d.state,
+         d.zip,
+         d.starts_at,
+         d.ends_at,
+         d.guest_capacity,
+         d.status,
+         COALESCE(taken.seats, 0)::int AS seats_taken
+  FROM dinner_app.dinners d
+  LEFT JOIN LATERAL (
+    SELECT SUM(1 + r.family_seats) AS seats
+    FROM dinner_app.registrations r
+    WHERE r.dinner_id = d.id AND r.status = 'reserved'
+  ) taken ON true
+  WHERE d.host_id = $1
+  ORDER BY d.starts_at DESC, d.id
+  LIMIT $2`;
+
 async function findAvailableDinners(studentId, limit) {
   const { rows } = await db.query(AVAILABLE_DINNERS_SQL, [studentId, limit]);
+  return rows;
+}
+
+async function findDinnersHostedBy(hostId, limit) {
+  const { rows } = await db.query(HOSTED_DINNERS_SQL, [hostId, limit]);
   return rows;
 }
 
@@ -101,4 +132,4 @@ async function hostProfileExists(hostId) {
   return rows.length > 0;
 }
 
-module.exports = { findAvailableDinners, findDinnerById, findRoster, insertDinner, hostProfileExists };
+module.exports = { findAvailableDinners, findDinnersHostedBy, findDinnerById, findRoster, insertDinner, hostProfileExists };
