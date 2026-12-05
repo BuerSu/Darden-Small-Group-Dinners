@@ -30,7 +30,7 @@ CROSS JOIN (VALUES
   ('International Student Connections', 'Culture & Global Perspectives',
    'Meet classmates from around the world and talk about settling into Charlottesville.',
    '303', 'Demo Court', 'Unit 5', 'Charlottesville', '22901', date_trunc('day', now()) + interval '14 days 23 hours 30 minutes', 6),
-  ('Family Life During the MBA', 'Life & Connection',
+  ('Family Life During the MBA', 'Personal Life & Wellbeing',
    'An informal dinner for partners and parents balancing family life with the MBA.',
    '404', 'Placeholder Avenue', '', 'Charlottesville', '22903', date_trunc('day', now()) + interval '28 days 21 hours 30 minutes', 6)
 ) AS s(title, topic_category, description, street_number, street_name, unit, city, zip, starts_at, guest_capacity);

@@ -14,10 +14,10 @@
     return body;
   }
 
-  // Upcoming open dinners the signed-in student can browse.
+  // Upcoming open dinners the signed-in student can browse, and every topic in display order.
   async function listAvailableDinners() {
-    const { dinners } = await getJson('/api/dinners');
-    return dinners;
+    const { dinners, topics } = await getJson('/api/dinners');
+    return { dinners, topics };
   }
 
   window.AppAPI = { listAvailableDinners };

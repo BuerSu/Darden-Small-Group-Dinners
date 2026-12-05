@@ -3,6 +3,19 @@ const dinnersRepository = require('../repositories/dinners.repository');
 
 const MAX_BROWSE_RESULTS = 200;
 
+// Every dinner topic, in display order. Hosts pick the dinner's main focus.
+// Must match the topic_category CHECK on dinner_app.dinners (migration 004)
+// and the create page's options; a test checks the create page.
+const TOPIC_CATEGORIES = [
+  'Career & Professional Life',
+  'Darden & MBA Life',
+  'Ideas, Books & Current Events',
+  'Culture & Global Perspectives',
+  'Hobbies & Interests',
+  'Personal Life & Wellbeing',
+  'Other'
+];
+
 // Browsing students see street name, city, state and ZIP: "Main St, Charlottesville, VA 22903".
 // The host and signed-up guests also see the street number and unit:
 // "123 Main St, Apt 4B, Charlottesville, VA 22903".
@@ -38,4 +51,8 @@ async function listAvailableDinners(studentId) {
   return rows.map(toBrowseDinner);
 }
 
-module.exports = { listAvailableDinners };
+function listTopicCategories() {
+  return [...TOPIC_CATEGORIES];
+}
+
+module.exports = { listAvailableDinners, listTopicCategories };

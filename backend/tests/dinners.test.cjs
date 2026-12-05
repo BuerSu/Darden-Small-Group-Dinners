@@ -37,6 +37,13 @@ test('browsing students see street, city, state and ZIP; the host and signed-up 
   assert.equal(noNumber.location, 'Main St, Charlottesville, VA 22903');
 });
 
+test('create page offers exactly the topics the backend and database use', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../frontend/public/Hosts/Creating-a-dinner-event.html'), 'utf8');
+  const select = html.match(/<select id="category"[\s\S]*?<\/select>/)[0];
+  const options = [...select.matchAll(/<option>([^<]+)<\/option>/g)].map(m => m[1].replace(/&amp;/g, '&'));
+  assert.deepEqual(options, dinnersService.listTopicCategories());
+});
+
 async function getJson(app, url) {
   const server = app.listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
@@ -55,6 +62,8 @@ test('GET /api/dinners returns dinners for the demo student', async t => {
   const { status, body } = await getJson(createApp(), '/api/dinners');
   assert.equal(status, 200);
   assert.equal(body.dinners.length, 1); assert.equal(body.dinners[0].title, 'Case Method Tips');
+  assert.deepEqual(body.topics, ['Career & Professional Life', 'Darden & MBA Life', 'Ideas, Books & Current Events',
+    'Culture & Global Perspectives', 'Hobbies & Interests', 'Personal Life & Wellbeing', 'Other']);
   assert.equal(find.mock.calls[0].arguments[0], STUDENT_ID);
 });
 

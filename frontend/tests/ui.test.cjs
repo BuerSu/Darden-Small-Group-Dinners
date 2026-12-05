@@ -110,14 +110,16 @@ test('browse page loads dinners from the API, filters them, and shows the descri
     capacity, seatsTaken, seatsLeft: Math.max(capacity - seatsTaken, 0), isFull: seatsTaken >= capacity, isHost: false, isRegistered: false, ...extra});
   const dinners = [dinner('a1', 'Open dinner', 'Darden & MBA Life', 2, 6, {description: 'Line one.\nLine two.'}),
     dinner('b2', 'Full dinner', 'Other', 4, 4), dinner('c3', 'My own dinner', 'Other', 1, 6, {isHost: true})];
-  const dom = await load('Guests/Browsing-dinner-events.html', '', url => { requests.push(url); return { dinners }; });
+  const topics = ['Career & Professional Life', 'Darden & MBA Life', 'Ideas, Books & Current Events',
+    'Culture & Global Perspectives', 'Hobbies & Interests', 'Personal Life & Wellbeing', 'Other'];
+  const dom = await load('Guests/Browsing-dinner-events.html', '', url => { requests.push(url); return { dinners, topics }; });
   t.after(() => dom.window.close()); const w = dom.window, d = w.document, $ = id => d.getElementById(id);
   await new Promise(resolve => w.setTimeout(resolve, 0));
   assert.deepEqual(requests, ['/api/dinners']);
   assert.equal(d.querySelector('link[rel=stylesheet]').getAttribute('href'), '../assets/css/styles.css');
   assert.equal(d.querySelectorAll('style,[style],script:not([src])').length, 0);
   assert.equal($('dateFrom').min, $('dateTo').min); assert.match($('dateFrom').min, /^\d{4}-\d{2}-\d{2}$/);
-  assert.deepEqual([...$('themeFilter').options].map(o => o.value), ['', 'Darden & MBA Life', 'Other']);
+  assert.deepEqual([...$('themeFilter').options].map(o => o.value), ['', ...topics], 'every topic, in server order');
   assert.equal(d.querySelectorAll('.browse-dinner').length, 2); assert.match($('dinnersContainer').textContent, /You're hosting/);
   assert.match($('dinnersContainer').textContent, /Jul 15/);
   $('showFull').checked = true; $('showFull').dispatchEvent(new w.Event('change'));
@@ -132,7 +134,7 @@ test('browse page loads dinners from the API, filters them, and shows the descri
   $('closeDetails').click(); assert.equal($('detailsDialog').open, false);
 });
 test('browse page shows an empty state, and an error with a retry button when the API fails', async t => {
-  const dom = await load('Guests/Browsing-dinner-events.html', '', () => ({ dinners: [] }));
+  const dom = await load('Guests/Browsing-dinner-events.html', '', () => ({ dinners: [], topics: ['Hobbies & Interests'] }));
   t.after(() => dom.window.close()); const w = dom.window, d = w.document;
   await new Promise(resolve => w.setTimeout(resolve, 0));
   assert.match(d.getElementById('dinnersContainer').textContent, /No upcoming dinners yet/);
