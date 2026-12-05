@@ -15,7 +15,7 @@ const HOST='demo.host@darden.virginia.edu';
       {id:'guest-107-a', name:'Alex Morgan', nickname:'Sunny Owl', diet:'Vegetarian', plusOne:false},
       {id:'guest-107-b', name:'Priya Shah', nickname:'Curious Bee', diet:'Nut allergy', plusOne:true, plusOneDiet:'Gluten-free'},
       {id:'guest-107-c', name:'Jordan Lee', nickname:'Calm Otter', diet:'None', plusOne:false}]},
-    {id:'108', hostId:HOST, title:'Life After Darden: Moving Cities', description:'Discuss choosing a new city, building community, and settling into life after the MBA.', category:'Interests, Life & Connection', startAt:'2027-01-28T18:30:00-05:00', endAt:'2027-01-28T20:30:00-05:00', location:'Ivy Road Apartments Common Room', capacity:5, participants:[{id:'guest-108-a', name:'Daniel Kim', nickname:'Thoughtful Fox', diet:'Gluten-free', plusOne:false}]}
+    {id:'108', hostId:HOST, title:'Life After Darden: Moving Cities', description:'Discuss choosing a new city, building community, and settling into life after the MBA.', category:'Personal Life & Wellbeing', startAt:'2027-01-28T18:30:00-05:00', endAt:'2027-01-28T20:30:00-05:00', location:'Ivy Road Apartments Common Room', capacity:5, participants:[{id:'guest-108-a', name:'Daniel Kim', nickname:'Thoughtful Fox', diet:'Gluten-free', plusOne:false}]}
   ];
 
 const $=id=>document.getElementById(id);

@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const TIME_ZONE = 'America/New_York';
 
-// Dinners from GET /api/dinners. Filtering happens in the browser on this list.
+// Dinners and topics from GET /api/dinners. Filtering happens in the browser on this list.
 let allDinners = [];
 let loadState = 'loading'; // 'loading' | 'ready' | 'error'
 let loadError = '';
@@ -11,15 +11,17 @@ let loadError = '';
 async function loadDinners() {
   loadState = 'loading';
   renderDinners();
+  let topics = [];
   try {
-    allDinners = await window.AppAPI.listAvailableDinners();
+    ({ dinners: allDinners, topics } = await window.AppAPI.listAvailableDinners());
     loadState = 'ready';
   } catch (error) {
     allDinners = [];
     loadState = 'error';
     loadError = error.message;
   }
-  populateSelect('themeFilter', 'All topics', allDinners.map(d => d.category));
+  // Every topic in the server's order, even ones with no dinners yet.
+  populateSelect('themeFilter', 'All topics', topics, { sort: false });
   populateSelect('locationFilter', 'All locations', allDinners.map(d => d.location));
   renderDinners();
 }
@@ -35,10 +37,11 @@ function clearFilters() {
 }
 
 // Fill a dropdown with every distinct value, keeping the current choice
-function populateSelect(id, allLabel, values) {
+function populateSelect(id, allLabel, values, { sort = true } = {}) {
   const select = $(id);
   const current = select.value;
-  const options = [...new Set(values)].sort();
+  const options = [...new Set(values)];
+  if (sort) options.sort();
   select.innerHTML = `<option value="">${escapeHtml(allLabel)}</option>` +
     options.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join('');
   select.value = options.includes(current) ? current : '';

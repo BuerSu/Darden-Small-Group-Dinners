@@ -105,7 +105,7 @@ The creation form still saves only in the browser, and the dashboard/details pag
 
 | Folder | Contents |
 | --- | --- |
-| `database/migrations/` | `002_split_dinner_address.sql` (applied to Supabase on 2026-12-04) splits the dinner address into `street_number`, `street_name`, `unit`, `city`, `state`, `zip`. `003_drop_dinner_address.sql` removes the old `address` column — **do not run it** until no branch reads or writes `address`. |
+| `database/migrations/` | `002_split_dinner_address.sql` (applied to Supabase on 2026-12-04) splits the dinner address into `street_number`, `street_name`, `unit`, `city`, `state`, `zip`. `003_drop_dinner_address.sql` removes the old `address` column — **do not run it** until no branch reads or writes `address`. `004_rename_topic_categories.sql` (applied 2026-12-04) sets the seven dinner topics; the same list is in `backend/src/services/dinners.service.js` and the create page, and a backend test checks they match. |
 | `database/queries/` | `browse-available-dinners.sql`: the Browse dinners query, to try in the Supabase SQL editor (read-only). |
 | `database/seeds/` | `future-browse-dinners.sql`: optional future sample dinners for the Browse page. |
 
