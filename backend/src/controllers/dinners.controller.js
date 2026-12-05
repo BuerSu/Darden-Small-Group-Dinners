@@ -13,4 +13,16 @@ async function listAvailableDinners(req, res, next) {
   }
 }
 
-module.exports = { listAvailableDinners };
+// GET /api/dinners/:id — one dinner with its guest roster, dietary needs and
+// attendance. The service decides what this user may see.
+async function getDinnerDetails(req, res, next) {
+  try {
+    const dinner = await dinnersService.getDinnerDetails(req.user.id, req.params.id);
+    res.set('Cache-Control', 'no-store');
+    res.json({ dinner });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { listAvailableDinners, getDinnerDetails };
