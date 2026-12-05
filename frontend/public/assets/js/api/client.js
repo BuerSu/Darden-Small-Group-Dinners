@@ -20,5 +20,11 @@
     return { dinners, topics };
   }
 
-  window.AppAPI = { listAvailableDinners };
+  // Dinners the signed-in user hosts: upcoming (soonest first) and past (most recent first).
+  async function listHostedDinners() {
+    const { upcoming, past } = await getJson('/api/host/dinners');
+    return { upcoming, past };
+  }
+
+  window.AppAPI = { listAvailableDinners, listHostedDinners };
 })();

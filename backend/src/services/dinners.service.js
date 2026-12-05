@@ -55,4 +55,4 @@ function listTopicCategories() {
   return [...TOPIC_CATEGORIES];
 }
 
-module.exports = { listAvailableDinners, listTopicCategories };
+module.exports = { listAvailableDinners, listTopicCategories, formatLocation };

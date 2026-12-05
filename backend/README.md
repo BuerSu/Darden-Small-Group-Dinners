@@ -2,7 +2,7 @@
 
 A small Express app that serves `frontend/public` and the `/api` endpoints from one address. Start it with `npm start`. `npm run dev` still serves the frontend only, without the API.
 
-Implemented so far: `GET /api/dinners` (Browse dinners), a `pg` database pool, and demo-only sign-in (`AUTH_MODE=demo`). Host workflows and real Supabase Auth sign-in are not built yet.
+Implemented so far: `GET /api/dinners` (Browse dinners), `GET /api/host/dinners` (Host dashboard), a `pg` database pool, and demo-only sign-in (`AUTH_MODE=demo`: student pages use `DEMO_STUDENT_ID`, host pages use `DEMO_HOST_ID`). Other host workflows and real Supabase Auth sign-in are not built yet.
 
 ## Responsibilities
 

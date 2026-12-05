@@ -66,6 +66,8 @@ svg { display: block; flex-shrink: 0; width: 20px; height: 20px; fill: none; str
 .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--navy); border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .badge.action { border-color: var(--orange); }
 .badge.complete::before { content: "✓"; }
+.badge.cancelled { border-color: var(--error); color: var(--error); }
+.badge.cancelled::before { content: "✕"; }
 .meta { display: grid; gap: 11px; margin-top: 24px; font-size: 15px; }
 .meta-row { display: flex; align-items: flex-start; gap: 11px; }
 .meta-row svg { width: 18px; height: 18px; margin-top: 2px; }
