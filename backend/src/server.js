@@ -14,6 +14,13 @@ if (process.env.AUTH_MODE === 'demo') {
   if (!['127.0.0.1', 'localhost', '::1'].includes(host)) throw new Error('AUTH_MODE=demo only runs on a loopback HOST.');
 }
 
-createApp().listen(port, host, () => {
+// Express 5 passes listen errors (such as a busy port) to this callback instead of throwing.
+createApp().listen(port, host, error => {
+  if (error) {
+    console.error(error.code === 'EADDRINUSE'
+      ? `Port ${port} is already in use, probably by another copy of this server. Stop it, or set a different PORT in backend/.env.`
+      : `Could not start the server: ${error.message}`);
+    process.exit(1);
+  }
   console.log(`Darden dinners: http://localhost:${port}/Guests/Browsing-dinner-events.html\nPress Ctrl+C to stop.`);
 });
