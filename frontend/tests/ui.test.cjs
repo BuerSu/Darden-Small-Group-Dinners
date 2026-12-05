@@ -94,7 +94,7 @@ test('dashboard shows empty states, and an error with a retry button when the AP
   await new Promise(resolve => w.setTimeout(resolve, 0));
   assert.equal(d.querySelectorAll('#eventsList .dinner-link').length, 2);
 });
-test('creation form quarter-hour selection, required description, clear and save', async t => {
+test('creation form quarter-hour selection, required description, clear and save via the API', async t => {
   const dom = await load(pages[1]); t.after(() => dom.window.close()); const w = dom.window, d = w.document, $ = id => d.getElementById(id);
   $('timeToggle').click(); $('timeHour').value = '7'; $('timePeriod').value = 'PM';
   d.querySelector('[data-minute="30"]').click(); assert.equal($('timePanel').hidden, true);
@@ -104,9 +104,20 @@ test('creation form quarter-hour selection, required description, clear and save
   $('createDinnerForm').dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true }));
   assert.equal($('descriptionError').classList.contains('hidden'), false);
   $('description').value = 'A conversation over dinner.';
+  const requests = [];
+  w.fetch = async (url, options) => {
+    requests.push({ url, method: options && options.method, body: JSON.parse(options.body) });
+    return { ok: true, status: 201, json: async () => ({ dinner: { id: 'new-id', title: 'Test dinner' } }) };
+  };
   $('createDinnerForm').dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true }));
-  const [saved] = JSON.parse(w.localStorage.getItem('darden-small-group-dinners-v1'));
-  assert.equal(saved.description, 'A conversation over dinner.'); assert.equal(saved.dateTime, '2099-07-15T19:30');
+  await new Promise(resolve => w.setTimeout(resolve, 0));
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].url, '/api/dinners'); assert.equal(requests[0].method, 'POST');
+  assert.equal(requests[0].body.description, 'A conversation over dinner.');
+  assert.equal(requests[0].body.startsAt, '2099-07-15T23:30:00.000Z');
+  assert.equal(requests[0].body.streetNumber, '100'); assert.equal(requests[0].body.capacity, 6);
+  assert.equal('host_id' in requests[0].body, false);
+  assert.equal(w.localStorage.getItem('darden-small-group-dinners-v1'), null);
   assert.match(d.querySelector('.toast-container').textContent, /created successfully/);
   $('theme').value = 'Clear me'; $('clearForm').click(); assert.equal($('theme').value, '');
 });

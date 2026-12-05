@@ -72,4 +72,29 @@ async function findDinnersHostedBy(hostId, limit) {
   return rows;
 }
 
-module.exports = { findAvailableDinners, findDinnersHostedBy };
+// One new dinner. Migration 002 says new writes must fill BOTH the split
+// address columns and the deprecated `address` column until migration 003
+// drops it, so `address` is written here from the same parts.
+const INSERT_DINNER_SQL = `
+  INSERT INTO dinner_app.dinners
+    (host_id, title, topic_category, description, address,
+     street_number, street_name, unit, city, state, zip,
+     starts_at, ends_at, signup_deadline, guest_capacity, status)
+  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 'open')
+  RETURNING *`;
+
+async function insertDinner(hostId, values) {
+  const { rows } = await db.query(INSERT_DINNER_SQL, [
+    hostId, values.title, values.topic_category, values.description, values.address,
+    values.street_number, values.street_name, values.unit, values.city, values.state, values.zip,
+    values.starts_at, values.ends_at, values.signup_deadline, values.guest_capacity
+  ]);
+  return rows[0];
+}
+
+async function hostProfileExists(hostId) {
+  const { rows } = await db.query('SELECT 1 FROM dinner_app.profiles WHERE id = $1', [hostId]);
+  return rows.length > 0;
+}
+
+module.exports = { findAvailableDinners, findDinnersHostedBy, insertDinner, hostProfileExists };

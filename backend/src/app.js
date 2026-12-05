@@ -15,6 +15,7 @@ function createApp() {
     next();
   });
 
+  app.use(express.json({ limit: '64kb' }));
   app.use('/api', dinnersRoutes);
   app.use('/api', hostRoutes);
   app.use('/api', notFound);
