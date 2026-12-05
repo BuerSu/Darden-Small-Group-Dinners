@@ -2,12 +2,10 @@
 'use strict';
 const { seatCount, el, dateText, easternInput } = window.DinnerUI;
 const $ = id => document.getElementById(id);
-const simulator = document.body.dataset.page === 'simulator';
 const requested = new URLSearchParams(location.search).get('event') || '';
 const statusLabels = { present: 'Present', absent: 'Absent', excused: 'Excused Absence' };
 
 let event = null;
-let original = null;
 let cancelled = false;
 let archived = false;
 let attendance = {};
@@ -17,9 +15,8 @@ let previewDate = null;
 
 function initFromEvent(loaded) {
   event = loaded;
-  original = structuredClone(loaded);
   cancelled = Boolean(event.cancelled || event.status === 'cancelled');
-  archived = !simulator && (cancelled || event.status === 'completed' || Date.parse(event.endAt) <= Date.now());
+  archived = cancelled || event.status === 'completed' || Date.parse(event.endAt) <= Date.now();
   attendance = archived ? { ...(event.attendance || {}) } : {};
   submitted = archived && !cancelled && event.participants.every(g => Object.hasOwn(statusLabels, attendance[g.id]));
   stage = archived ? 'Completed' : 'Before dinner';
@@ -27,7 +24,7 @@ function initFromEvent(loaded) {
 }
 
 // The dinner could not be loaded (no id, not found, not signed up, or the
-// server is unreachable). Show that plainly instead of sample data.
+// server is unreachable). Show that plainly.
 function showLoadError(message) {
   $('eventTheme').textContent = 'Could not load this dinner';
   $('eventStatus').textContent = 'Error';
@@ -48,12 +45,6 @@ function showLoadError(message) {
 }
 
 async function loadDetails() {
-  if (simulator) {
-    const { sampleEvents } = window.DinnerUI;
-    initFromEvent(structuredClone(sampleEvents.find(e => String(e.id) === requested) || sampleEvents.find(e => e.id === '107')));
-    render();
-    return;
-  }
   if (!requested) {
     showLoadError('No dinner was selected. Open a dinner from your dashboard or the browse page.');
     return;
@@ -98,7 +89,7 @@ function render() {
   $('guestCount').textContent = `${event.participants.length} sign-ups · ${filled} seats`;
   $('eventNotice').textContent = archived
     ? cancelled ? 'This dinner was cancelled. The registered guest list is retained for reference; attendance does not apply.' : 'This dinner has ended. Review its registered guests, dietary needs, and attendance below.'
-    : cancelled ? 'This dinner is cancelled in this preview. Reload to restore the sample.' : simulator ? 'Sample dinner for reviewing the page layout and controls.' : '';
+    : cancelled ? 'This dinner has been cancelled.' : '';
   $('updateDinner').parentElement.hidden = archived;
   $('capacityProgress').setAttribute('aria-label', archived ? 'Registered guest capacity' : 'Guest sign-up capacity');
   $('rosterList').replaceChildren(); $('attendanceList').replaceChildren();
@@ -131,7 +122,6 @@ function render() {
   $('updateDinner').disabled = archived || cancelled; $('cancelDinner').disabled = archived || cancelled;
   if (submitted) { const counts = Object.keys(statusLabels).map(s => event.participants.filter(g => attendance[g.id] === s).length); $('attendanceSummary').textContent = `${counts[0]} present · ${counts[1]} absent · ${counts[2]} excused.`; }
   updateProgress();
-  if (simulator) { $('simStage').textContent = cancelled ? 'Cancelled' : stage; $('simGuide').textContent = 'Use these controls to preview sample rosters and attendance states. Reloading restores the original sample.'; }
 }
 function updateProgress() { const marked = Object.keys(attendance).length; $('attendanceProgress').textContent = `${marked} of ${event.participants.length} guests marked`; $('checkInProgress').max = Math.max(1, event.participants.length); $('checkInProgress').value = marked; $('submitCheckIn').disabled = marked !== event.participants.length; }
 $('updateDinner').addEventListener('click', () => {
@@ -153,18 +143,5 @@ $('keepDinner').addEventListener('click', () => $('cancelDialog').close());
 $('confirmCancel').addEventListener('click', () => { cancelled = true; $('cancelDialog').close(); render(); });
 $('checkInForm').addEventListener('submit', e => { e.preventDefault(); if (!$('checkInForm').reportValidity()) return; submitted = true; render(); });
 loadDetails();
-
-// The simulator controls below need `original`, which loadDetails() sets, so
-// they must run after it. They only exist on the simulator page.
-if (simulator) {
-  const pool = [...original.participants, { id: 'extra-a', name: 'Maria Lopez', nickname: 'Lively Panda', diet: 'Vegan', plusOne: false }, { id: 'extra-b', name: 'Samuel Osei', nickname: 'Brave Turtle', diet: 'None', plusOne: false }, { id: 'extra-c', name: 'Emily Chen', nickname: 'Witty Fox', diet: 'None', plusOne: false }];
-  function sampleSeats(seats) { let used = 0; event.participants = []; for (const g of pool) { const size = g.plusOne ? 2 : 1; if (used + size <= seats) { event.participants.push(g); used += size; } } attendance = {}; submitted = false; render(); }
-  $('simScenario').addEventListener('change', e => sampleSeats(Number(e.target.value)));
-  $('simAdd').addEventListener('click', () => sampleSeats(Math.min(6, seatCount(event) + 1)));
-  $('simRemove').addEventListener('click', () => sampleSeats(Math.max(0, seatCount(event) - 1)));
-  $('simStart').addEventListener('click', () => { stage = 'In progress'; render(); });
-  $('simFinish').addEventListener('click', () => { stage = 'Finished'; render(); $('checkInSection').scrollIntoView({ behavior: 'smooth' }); });
-  $('simReset').addEventListener('click', () => { event = structuredClone(original); attendance = {}; submitted = false; cancelled = false; stage = 'Before dinner'; previewDate = null; $('eventActionNotice').textContent = ''; $('simScenario').value = '4'; render(); });
-}
 
 })();

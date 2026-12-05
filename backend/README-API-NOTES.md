@@ -1,8 +1,8 @@
 # API notes — dinner details (branch `dinner-details`)
 
-Worked from `main` at `83c2f7d` (after #30, the MECE topic list). This branch
-contains only the dinner-details story; create-a-dinner lives on branch
-`create-dinner`.
+Worked from `main` at `bfc3f2c` (after #30, the MECE topic list, and #32, which
+removed the committed certificate). This branch contains only the
+dinner-details story; create-a-dinner lives on branch `create-dinner`.
 
 ## What was added
 
@@ -50,14 +50,16 @@ existing browse endpoint.
   `api/client.js` instead of `demo-data.js`. `pages/dinner-details.js` reads the
   dinner id from the URL (`?event=...`), GETs the details API, shows a loading
   state, and on failure shows "Could not load this dinner" with the error
-  instead of sample data. A missing `?event=` id is an error state too. The
-  simulator branch of the same page script still uses sample data on purpose
-  (the simulator page loads `demo-data.js` as before).
+  instead of any built-in data. A missing `?event=` id is an error state too.
+  The page reads only from the API: the simulator page
+  (`Hosts/dinner-event-details-simulator.html`) and the simulator branch of
+  `pages/dinner-details.js` were deleted, along with the Simulator nav link —
+  there is no sample-data path left in this story.
 - New `frontend/public/assets/js/utils/dinner-ui.js`: the pure display helpers
   (`el`, `dateText`, `easternInput`, `easternToUTC`, `seatCount`) copied out of
   `demo-data.js` so the details page does not load sample data. `demo-data.js`
-  itself is untouched on this branch (the dashboard, create and simulator pages
-  still load it as before), so the helpers currently exist in both files — a
+  itself is untouched on this branch (the dashboard and create pages still
+  load it as before), so the helpers currently exist in both files — a
   follow-up can delete them from `demo-data.js` once the create branch lands
   and every page loads `dinner-ui.js` instead.
 - SQL script to try in the Supabase SQL editor:

@@ -4,8 +4,7 @@
   const page = document.body.dataset.page;
   const links = [
     ['dashboard', '../Hosts/host-dashboard.html', 'Host dashboard'],
-    ['create', '../Hosts/Creating-a-dinner-event.html', 'Create a dinner'],
-    ['simulator', '../Hosts/dinner-event-details-simulator.html', 'Simulator']
+    ['create', '../Hosts/Creating-a-dinner-event.html', 'Create a dinner']
   ];
   const header = document.querySelector('[data-site-header]');
   header.innerHTML = `

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM, requestInterceptor, VirtualConsole } = require('jsdom');
 const root = path.resolve(__dirname, '../public');
-const pages = ['Hosts/host-dashboard.html', 'Hosts/Creating-a-dinner-event.html', 'Hosts/dinner-event-details.html', 'Hosts/dinner-event-details-simulator.html'];
+const pages = ['Hosts/host-dashboard.html', 'Hosts/Creating-a-dinner-event.html', 'Hosts/dinner-event-details.html'];
 const localResources = { interceptors: [requestInterceptor(request => {
   const parsed = new URL(request.url);
   assert.equal(parsed.origin, 'https://darden.test', 'No third-party runtime requests');
@@ -37,7 +37,7 @@ for (const file of pages) test(`${file}: shared shell and local assets`, async t
   assert.equal(d.querySelectorAll('style,[style],script:not([src])').length, 0);
   assert.equal(d.querySelectorAll('header').length, 1); assert.equal(d.querySelectorAll('footer').length, 1);
   assert.equal(d.querySelectorAll('h1').length, 1);
-  assert.equal(d.querySelectorAll('nav a').length, 3); assert.ok(d.querySelector('nav [aria-current]'));
+  assert.equal(d.querySelectorAll('nav a').length, 2); assert.ok(d.querySelector('nav [aria-current]'));
   for (const link of d.querySelectorAll('a[href]')) {
     const url = new URL(link.href); if (url.origin !== 'https://darden.test' || url.pathname === `/${file}`) continue;
     assert.ok(fs.existsSync(path.join(root, url.pathname)), `Missing link ${link.href}`);
@@ -113,8 +113,8 @@ test('upcoming detail update and cancellation dialogs still work', async t => {
   const dom = await load(pages[2], '?event=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', () => ({ dinner: detailDinner() }));
   t.after(() => dom.window.close()); const w = dom.window, d = w.document, $ = id => d.getElementById(id); await tick(w);
   assert.match($('rosterList').textContent, /Alex Morgan/); assert.doesNotMatch($('main').textContent, /Sunny Owl/); $('updateDinner').click(); assert.equal($('editDialog').open, true);
-  $('editDescription').value = 'Updated sample'; $('editDinnerForm').dispatchEvent(new w.Event('submit', {cancelable:true}));
-  assert.equal($('eventDescription').textContent, 'Updated sample'); $('cancelDinner').click(); $('confirmCancel').click();
+  $('editDescription').value = 'Updated description'; $('editDinnerForm').dispatchEvent(new w.Event('submit', {cancelable:true}));
+  assert.equal($('eventDescription').textContent, 'Updated description'); $('cancelDinner').click(); $('confirmCancel').click();
   assert.equal($('eventStatus').textContent, 'Cancelled');
 });
 test('details page shows an error state instead of sample data when the API fails', async t => {
@@ -126,6 +126,16 @@ test('details page shows an error state instead of sample data when the API fail
   assert.match(d.getElementById('eventNotice').textContent, /Could not reach the server/);
 });
 
+test('details page shows an error state with no dinner id in the URL', async t => {
+  // No ?event= id and no API stub: the page must show the error state, never
+  // fall back to any built-in dinner data.
+  const dom = await load(pages[2]);
+  t.after(() => dom.window.close()); const w = dom.window, d = w.document; await tick(w);
+  assert.equal(d.getElementById('eventTheme').textContent, 'Could not load this dinner');
+  assert.match(d.getElementById('eventNotice').textContent, /No dinner was selected/);
+  assert.equal(d.querySelector('#rosterList').textContent.trim(), 'No dinner was selected. Open a dinner from your dashboard or the browse page.');
+});
+
 test('details page shows nicknames, not real names, to a signed-up guest', async t => {
   const guestDinner = detailDinner({ isHost: false, isRegistered: true });
   guestDinner.participants = guestDinner.participants.map(({ name, ...rest }) => rest);
@@ -135,14 +145,6 @@ test('details page shows nicknames, not real names, to a signed-up guest', async
   assert.doesNotMatch(d.getElementById('rosterList').textContent, /Alex Morgan/);
 });
 
-test('simulator shares details and records excused absence', async t => {
-  const dom = await load(pages[3]); t.after(() => dom.window.close()); const w = dom.window, d = w.document;
-  d.getElementById('simFinish').click();
-  for (const input of d.querySelectorAll('input[value=excused]')) { input.checked = true; input.dispatchEvent(new w.Event('change')); }
-  d.getElementById('checkInForm').dispatchEvent(new w.Event('submit', {cancelable:true}));
-  assert.match(d.getElementById('attendanceSummary').textContent, /0 absent · 3 excused/);
-  d.getElementById('simReset').click(); assert.equal(d.getElementById('simStage').textContent, 'Before dinner');
-});
 test('browse page loads dinners from the API, filters them, and shows the description pop-up', async t => {
   const requests = [];
   const dinner = (id, title, category, seatsTaken, capacity, extra = {}) => ({id, title, category, description: title + '.', location: 'Pavilion IX',
