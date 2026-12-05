@@ -76,25 +76,65 @@ test('creation form quarter-hour selection, required description, clear and save
   assert.match(d.querySelector('.toast-container').textContent, /created successfully/);
   $('theme').value = 'Clear me'; $('clearForm').click(); assert.equal($('theme').value, '');
 });
+// One dinner as GET /api/dinners/:id returns it (host view: real names included).
+const detailParticipant = (id, name, nickname, diet, plusOne, plusOneDiet) => ({ id, name, nickname, diet, plusOne, plusOneDiet, familySeats: plusOne ? 1 : 0 });
+const detailDinner = (overrides = {}) => ({
+  id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', title: 'Summer Internship Stories',
+  category: 'Career & Professional Life', description: 'Share internship experiences.',
+  location: 'Pavilion IX, West Lawn', startsAt: '2099-07-15T23:00:00.000Z', endsAt: '2099-07-16T01:00:00.000Z',
+  signupDeadline: '2099-07-14T23:00:00.000Z', capacity: 6, seatsTaken: 3, seatsLeft: 3, isFull: false,
+  isHost: true, isRegistered: false, status: 'open', cancelled: false,
+  participants: [
+    detailParticipant('guest-100-a', 'Alex Morgan', 'Sunny Owl', 'Vegetarian', false),
+    detailParticipant('guest-100-b', 'Priya Shah', 'Curious Bee', 'None', true, 'Nut allergy'),
+    detailParticipant('guest-100-c', 'Jordan Lee', 'Calm Otter', 'Gluten-free', false)
+  ], attendance: {}, dietarySummary: 'Vegetarian · Nut allergy · Gluten-free', cancellationCount: 0, ...overrides
+});
+const tick = w => new Promise(resolve => w.setTimeout(resolve, 0));
+
 test('completed details retain names and attendance without planning panels', async t => {
-  const dom = await load(pages[2], '?event=100'); t.after(() => dom.window.close()); const d = dom.window.document;
+  const dom = await load(pages[2], '?event=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', () => ({ dinner: detailDinner({ status: 'completed', attendance: { 'guest-100-a': 'present', 'guest-100-b': 'absent', 'guest-100-c': 'excused' } }) }));
+  t.after(() => dom.window.close()); const w = dom.window, d = w.document; await tick(w);
   const roster = d.getElementById('rosterList').textContent;
   for (const value of ['Alex Morgan', 'Priya Shah', 'Jordan Lee', 'Present', 'Absent', 'Excused Absence']) assert.ok(roster.includes(value));
   for (const selector of ['.sidebar', '.dietary-summary', '#checkInSection']) assert.equal(d.querySelector(selector).hidden, true);
 });
 test('cancelled details show real guest names and no attendance', async t => {
-  const dom = await load(pages[2], '?event=99'); t.after(() => dom.window.close()); const d = dom.window.document;
+  const dom = await load(pages[2], '?event=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', () => ({ dinner: detailDinner({ status: 'cancelled', cancelled: true, participants: [
+    detailParticipant('guest-99-a', 'Daniel Kim', 'Thoughtful Fox', 'Vegetarian', false),
+    detailParticipant('guest-99-b', 'Priya Shah', 'Curious Bee', 'None', true, 'Gluten-free')
+  ] }) }));
+  t.after(() => dom.window.close()); const w = dom.window, d = w.document; await tick(w);
   assert.match(d.querySelector('#rosterList').textContent, /Priya Shah/); assert.doesNotMatch(d.querySelector('#rosterList').textContent, /Curious Bee/);
   assert.equal(d.querySelector('#eventStatus').textContent, 'Cancelled');
   assert.ok([...d.querySelectorAll('#rosterList td:last-child')].every(cell => cell.textContent === 'Not applicable'));
 });
 test('upcoming detail update and cancellation dialogs still work', async t => {
-  const dom = await load(pages[2], '?event=107'); t.after(() => dom.window.close()); const w = dom.window, d = w.document, $ = id => d.getElementById(id);
+  const dom = await load(pages[2], '?event=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', () => ({ dinner: detailDinner() }));
+  t.after(() => dom.window.close()); const w = dom.window, d = w.document, $ = id => d.getElementById(id); await tick(w);
   assert.match($('rosterList').textContent, /Alex Morgan/); assert.doesNotMatch($('main').textContent, /Sunny Owl/); $('updateDinner').click(); assert.equal($('editDialog').open, true);
   $('editDescription').value = 'Updated sample'; $('editDinnerForm').dispatchEvent(new w.Event('submit', {cancelable:true}));
   assert.equal($('eventDescription').textContent, 'Updated sample'); $('cancelDinner').click(); $('confirmCancel').click();
   assert.equal($('eventStatus').textContent, 'Cancelled');
 });
+test('details page shows an error state instead of sample data when the API fails', async t => {
+  // No API stub: fetch is undefined in this window, so the page cannot reach the server.
+  const dom = await load(pages[2], '?event=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+  t.after(() => dom.window.close()); const w = dom.window, d = w.document; await tick(w);
+  assert.equal(d.getElementById('eventTheme').textContent, 'Could not load this dinner');
+  assert.doesNotMatch(d.querySelector('#rosterList').textContent, /Alex Morgan|Sunny Owl/);
+  assert.match(d.getElementById('eventNotice').textContent, /Could not reach the server/);
+});
+
+test('details page shows nicknames, not real names, to a signed-up guest', async t => {
+  const guestDinner = detailDinner({ isHost: false, isRegistered: true });
+  guestDinner.participants = guestDinner.participants.map(({ name, ...rest }) => rest);
+  const dom = await load(pages[2], '?event=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', () => ({ dinner: guestDinner }));
+  t.after(() => dom.window.close()); const w = dom.window, d = w.document; await tick(w);
+  assert.match(d.getElementById('rosterList').textContent, /Sunny Owl/);
+  assert.doesNotMatch(d.getElementById('rosterList').textContent, /Alex Morgan/);
+});
+
 test('simulator shares details and records excused absence', async t => {
   const dom = await load(pages[3]); t.after(() => dom.window.close()); const w = dom.window, d = w.document;
   d.getElementById('simFinish').click();
