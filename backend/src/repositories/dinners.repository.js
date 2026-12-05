@@ -72,6 +72,41 @@ async function findDinnersHostedBy(hostId, limit) {
   return rows;
 }
 
+const FIND_DINNER_SQL = `
+  SELECT d.*,
+         (d.host_id = $2) AS is_host,
+         EXISTS (
+           SELECT 1 FROM dinner_app.registrations mine
+           WHERE mine.dinner_id = d.id AND mine.student_id = $2 AND mine.status = 'reserved'
+         ) AS is_registered
+  FROM dinner_app.dinners d
+  WHERE d.id = $1`;
+
+async function findDinnerById(dinnerId, studentId) {
+  const { rows } = await db.query(FIND_DINNER_SQL, [dinnerId, studentId]);
+  return rows[0] || null;
+}
+
+// Every registration for a dinner, with the guest's name and dietary flags.
+// The service decides which of these fields the caller is allowed to see.
+const ROSTER_SQL = `
+  SELECT r.id, r.student_id, r.status, r.family_seats,
+         r.dietary_notes, r.family_dietary_notes, r.created_at,
+         p.full_name,
+         dp.is_vegan, dp.is_vegetarian, dp.is_pescatarian,
+         dp.has_nut_allergy, dp.has_dairy_allergy, dp.has_gluten_restriction,
+         dp.other_notes
+  FROM dinner_app.registrations r
+  JOIN dinner_app.profiles p ON p.id = r.student_id
+  LEFT JOIN dinner_app.dietary_preferences dp ON dp.profile_id = r.student_id
+  WHERE r.dinner_id = $1
+  ORDER BY r.created_at, r.id`;
+
+async function findRoster(dinnerId) {
+  const { rows } = await db.query(ROSTER_SQL, [dinnerId]);
+  return rows;
+}
+
 // One new dinner. Migration 002 says new writes must fill BOTH the split
 // address columns and the deprecated `address` column until migration 003
 // drops it, so `address` is written here from the same parts.
@@ -97,4 +132,4 @@ async function hostProfileExists(hostId) {
   return rows.length > 0;
 }
 
-module.exports = { findAvailableDinners, findDinnersHostedBy, insertDinner, hostProfileExists };
+module.exports = { findAvailableDinners, findDinnersHostedBy, findDinnerById, findRoster, insertDinner, hostProfileExists };

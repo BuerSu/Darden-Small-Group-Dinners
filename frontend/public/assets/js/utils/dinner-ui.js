@@ -1,6 +1,6 @@
 /* Shared display helpers. No dinner data lives here — pages get dinners
- * from the API (window.AppAPI) or, for the dashboard and simulator only,
- * from demo-data.js, which adds its sample events to window.DinnerUI. */
+ * from the API (window.AppAPI) or, for the dashboard only, from demo-data.js,
+ * which adds its sample events to window.DinnerUI. */
 (() => {
 'use strict';
 const TIME_ZONE = 'America/New_York';

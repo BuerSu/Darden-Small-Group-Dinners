@@ -165,12 +165,6 @@ input[type=radio] { width: 16px; height: 16px; margin: 0; accent-color: var(--na
 .steps .step-number { width: 23px; height: 23px; font-size: 11px; }
 .steps strong { display: block; }
 .steps span:last-child { font-size: 13px; }
-.simulator { border: 2px solid var(--orange); border-radius: var(--radius); padding: 22px; margin-bottom: 26px; background: white; }
-.simulator h2 { font-size: 21px; }
-.simulator p { font-size: 14px; margin-top: 8px; }
-.sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; align-items: center; }
-.sim-controls .button { min-height: 44px; padding: 8px 14px; font-size: 14px; }
-.sim-controls select { width: auto; max-width: 100%; }
 .sim-guide { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 12px; }
 .site-footer { border-top: 1px solid var(--line); background: white; margin-top: auto; }
 .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-block: 24px; font-size: 13px; }
@@ -221,5 +215,5 @@ input[type=radio] { width: 16px; height: 16px; margin: 0; accent-color: var(--na
   .page { width: 100%; padding: 0; }
   .layout, .main-column { display: block; }
   .card { break-inside: avoid; box-shadow: none; margin-bottom: 18px; }
-  .site-header, .site-footer, .skip-link, .sidebar, .button, .text-button, .simulator, .toast-container { display: none; }
+  .site-header, .site-footer, .skip-link, .sidebar, .button, .text-button, .toast-container { display: none; }
 }
