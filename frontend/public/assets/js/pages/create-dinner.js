@@ -1,8 +1,7 @@
 (() => {
 'use strict';
-const { TIME_ZONE, HOST, sampleEvents, seatCount, el, dateText, easternInput, easternToUTC } = window.DinnerUI;
+const { easternInput, easternToUTC } = window.DinnerUI;
 const $ = id => document.getElementById(id);
-const STORAGE_KEY = 'darden-small-group-dinners-v1';
 const showToast = window.AppUI.toast;
     let selectedTime = '';
     function syncDateTime() {
@@ -50,7 +49,7 @@ const showToast = window.AppUI.toast;
     function markError(field, error, message, errors) {
       $(field).classList.add('border-red-500'); $(error).classList.remove('hidden'); errors.push(message);
     }
-    function handleFormSubmit(event) {
+    async function handleFormSubmit(event) {
       event.preventDefault(); clearErrors();
       const errors=[];
       const category=$('category').value, theme=$('theme').value.trim(), description=$('description').value.trim();
@@ -79,15 +78,20 @@ const showToast = window.AppUI.toast;
         $('bannerErrorContent').textContent = 'Please fix: '+errors.join(' ');
         $('bannerError').classList.remove('hidden'); showToast('Please fix the highlighted fields.','error'); return;
       }
+      // The server re-validates everything; this only turns a failed save
+      // into a message instead of a silent localStorage write.
       try {
-        const events = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        if (!Array.isArray(events)) throw new Error('Invalid saved events');
-        events.unshift({id:Date.now(),category,theme,description,dateTime,dateUTC:utc.toISOString(),streetNumber,streetName,address2,city,state,zip,country:'USA',capacity,filled:0});
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
-      } catch(err) {
-        showToast('Unable to save in this browser. Check that browser storage is available and try again.','error'); return;
+        await window.AppAPI.createDinner({
+          title: theme, category, description, startsAt: utc.toISOString(),
+          streetNumber, streetName, unit: address2, city, state, zip, capacity
+        });
+      } catch (error) {
+        $('bannerErrorContent').textContent = error.message || 'Could not create this dinner. Try again.';
+        $('bannerError').classList.remove('hidden');
+        showToast('Could not create this dinner. Try again.', 'error');
+        return;
       }
-      resetForm(); showToast('Dinner event created successfully!','success');
+      resetForm(); showToast('Dinner event created successfully!', 'success');
     }
     refreshDateMin();
 

@@ -2,10 +2,10 @@
 (() => {
   'use strict';
 
-  async function getJson(url) {
+  async function requestJson(url, options) {
     let response;
     try {
-      response = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+      response = await fetch(url, { headers: { Accept: 'application/json', ...(options && options.headers) }, credentials: 'same-origin', ...(options || {}) });
     } catch {
       throw new Error('Could not reach the server. Check your connection and try again.');
     }
@@ -14,10 +14,24 @@
     return body;
   }
 
+  async function getJson(url) {
+    return requestJson(url);
+  }
+
+  async function postJson(url, data) {
+    return requestJson(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+  }
+
   // Upcoming open dinners the signed-in student can browse, and every topic in display order.
   async function listAvailableDinners() {
     const { dinners, topics } = await getJson('/api/dinners');
     return { dinners, topics };
+  }
+
+  // Create a dinner the signed-in student hosts. Returns the created dinner.
+  async function createDinner(dinner) {
+    const { dinner: created } = await postJson('/api/dinners', dinner);
+    return created;
   }
 
   // One dinner with its guest roster, dietary needs, and attendance.
@@ -27,5 +41,5 @@
     return dinner;
   }
 
-  window.AppAPI = { listAvailableDinners, getDinnerDetails };
+  window.AppAPI = { listAvailableDinners, createDinner, getDinnerDetails };
 })();
