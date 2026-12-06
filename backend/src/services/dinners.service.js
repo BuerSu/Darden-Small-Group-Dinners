@@ -38,7 +38,7 @@ function toBrowseDinner(row) {
     title: row.title,
     category: row.topic_category,
     description: row.description,
-    location: formatLocation(row, row.is_host || row.is_registered),
+    location: formatLocation(row, row.is_registered),
     startsAt: row.starts_at.toISOString(),
     endsAt: row.ends_at.toISOString(),
     signupDeadline: row.signup_deadline.toISOString(),
@@ -46,7 +46,6 @@ function toBrowseDinner(row) {
     seatsTaken: row.seats_taken,
     seatsLeft,
     isFull: seatsLeft === 0,
-    isHost: row.is_host,
     isRegistered: row.is_registered
   };
 }

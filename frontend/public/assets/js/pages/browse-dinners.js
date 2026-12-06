@@ -177,7 +177,6 @@ function renderDinners() {
 }
 
 function actionButton(dinner) {
-  if (dinner.isHost) return `<button type="button" class="button secondary" disabled>You're hosting</button>`;
   if (dinner.isRegistered) return `<button type="button" class="button secondary" disabled>You're signed up</button>`;
   if (dinner.isFull) return `<button type="button" class="button secondary" disabled>Dinner Full</button>`;
   return `<a href="Signing-up-for-a-dinner.html?event=${encodeURIComponent(dinner.id)}" class="button">Sign Up</a>`;

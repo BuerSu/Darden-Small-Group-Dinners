@@ -11,7 +11,7 @@ const row = (overrides = {}) => ({
   street_number: '123', street_name: 'Main St', unit: 'Apt 4B', city: 'Charlottesville', state: 'VA', zip: '22903',
   starts_at: new Date('2099-07-15T23:00:00Z'), ends_at: new Date('2099-07-16T01:00:00Z'),
   signup_deadline: new Date('2099-07-13T23:00:00Z'), guest_capacity: 6, seats_taken: 2,
-  is_host: false, is_registered: false, ...overrides
+  is_registered: false, ...overrides
 });
 
 afterEach(() => mock.restoreAll());
@@ -26,14 +26,13 @@ test('service counts seats left and hides private fields', async () => {
   for (const key of ['host_id', 'hostId', 'arrival_instructions', 'arrivalInstructions']) assert.equal(key in open, false);
 });
 
-test('browsing students see street, city, state and ZIP; the host and signed-up guests also see number and unit', async () => {
+test('browsing students see street, city, state and ZIP; signed-up guests also see number and unit', async () => {
   mock.method(dinnersRepository, 'findAvailableDinners', async () => [
-    row(), row({ is_registered: true }), row({ is_host: true }), row({ street_number: '', unit: '', is_registered: true })]);
-  const [browsing, registered, hosting, noNumber] = await dinnersService.listAvailableDinners(STUDENT_ID);
+    row(), row({ is_registered: true }), row({ street_number: '', unit: '', is_registered: true })]);
+  const [browsing, registered, noNumber] = await dinnersService.listAvailableDinners(STUDENT_ID);
   assert.equal(browsing.location, 'Main St, Charlottesville, VA 22903');
   assert.doesNotMatch(JSON.stringify(browsing), /123|4B/);
   assert.equal(registered.location, '123 Main St, Apt 4B, Charlottesville, VA 22903');
-  assert.equal(hosting.location, '123 Main St, Apt 4B, Charlottesville, VA 22903');
   assert.equal(noNumber.location, 'Main St, Charlottesville, VA 22903');
 });
 
