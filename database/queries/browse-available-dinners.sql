@@ -1,4 +1,4 @@
--- Story: a student browses upcoming dinners with open seats.
+-- Story: a student browses upcoming dinners with open seats, hosted by someone else.
 -- Read-only. This is the same query the backend runs in
 -- backend/src/repositories/dinners.repository.js, where $1 is the signed-in
 -- student's profile id and $2 is the row limit.
@@ -8,8 +8,8 @@
 -- student who has not signed up for anything).
 --
 -- Needs migration 002 (separate address columns). The backend service
--- (dinners.service.js) sends street_number and unit only to the host and signed-up
--- guests; everyone else sees street name, city, state and ZIP.
+-- (dinners.service.js) sends street_number and unit only to signed-up guests;
+-- everyone else sees street name, city, state and ZIP.
 
 WITH params AS (
   SELECT '00000000-0000-0000-0000-000000000000'::uuid AS student_id,
@@ -31,7 +31,6 @@ SELECT d.id,
        d.guest_capacity,
        COALESCE(taken.seats, 0)::int AS seats_taken,
        GREATEST(d.guest_capacity - COALESCE(taken.seats, 0), 0)::int AS seats_left,
-       (d.host_id = p.student_id) AS is_host,
        EXISTS (
          SELECT 1 FROM dinner_app.registrations mine
          WHERE mine.dinner_id = d.id AND mine.student_id = p.student_id AND mine.status = 'reserved'
@@ -45,6 +44,7 @@ LEFT JOIN LATERAL (
   WHERE r.dinner_id = d.id AND r.status = 'reserved'
 ) taken ON true
 WHERE d.status = 'open'
+  AND d.host_id <> p.student_id  -- leave out the student's own dinners
   AND d.starts_at > now()
   AND d.signup_deadline > now()
 ORDER BY d.starts_at, d.id

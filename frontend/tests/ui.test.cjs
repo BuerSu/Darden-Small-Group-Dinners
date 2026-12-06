@@ -194,9 +194,9 @@ test('browse page loads dinners from the API, filters them, and shows the descri
   const requests = [];
   const dinner = (id, title, category, seatsTaken, capacity, extra = {}) => ({id, title, category, description: title + '.', location: 'Pavilion IX',
     startsAt: '2099-07-15T23:00:00.000Z', endsAt: '2099-07-16T01:00:00.000Z', signupDeadline: '2099-07-14T23:00:00.000Z',
-    capacity, seatsTaken, seatsLeft: Math.max(capacity - seatsTaken, 0), isFull: seatsTaken >= capacity, isHost: false, isRegistered: false, ...extra});
+    capacity, seatsTaken, seatsLeft: Math.max(capacity - seatsTaken, 0), isFull: seatsTaken >= capacity, isRegistered: false, ...extra});
   const dinners = [dinner('a1', 'Open dinner', 'Darden & MBA Life', 2, 6, {description: 'Line one.\nLine two.'}),
-    dinner('b2', 'Full dinner', 'Other', 4, 4), dinner('c3', 'My own dinner', 'Other', 1, 6, {isHost: true})];
+    dinner('b2', 'Full dinner', 'Other', 4, 4), dinner('c3', 'Dinner I signed up for', 'Other', 1, 6, {isRegistered: true})];
   const topics = ['Career & Professional Life', 'Darden & MBA Life', 'Ideas, Books & Current Events',
     'Culture & Global Perspectives', 'Hobbies & Interests', 'Personal Life & Wellbeing', 'Other'];
   const dom = await load('Guests/Browsing-dinner-events.html', '', url => { requests.push(url); return { dinners, topics }; });
@@ -207,7 +207,8 @@ test('browse page loads dinners from the API, filters them, and shows the descri
   assert.equal(d.querySelectorAll('style,[style],script:not([src])').length, 0);
   assert.equal($('dateFrom').min, $('dateTo').min); assert.match($('dateFrom').min, /^\d{4}-\d{2}-\d{2}$/);
   assert.deepEqual([...$('themeFilter').options].map(o => o.value), ['', ...topics], 'every topic, in server order');
-  assert.equal(d.querySelectorAll('.browse-dinner').length, 2); assert.match($('dinnersContainer').textContent, /You're hosting/);
+  assert.equal(d.querySelectorAll('.browse-dinner').length, 2); assert.match($('dinnersContainer').textContent, /You're signed up/);
+  assert.doesNotMatch($('dinnersContainer').textContent, /You're hosting/);
   assert.match($('dinnersContainer').textContent, /Jul 15/);
   $('showFull').checked = true; $('showFull').dispatchEvent(new w.Event('change'));
   assert.equal(d.querySelectorAll('.browse-dinner').length, 3);

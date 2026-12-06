@@ -2,6 +2,7 @@
 const db = require('../config/database');
 
 // Open dinners that start in the future and still accept sign-ups, soonest first.
+// Dinners the signed-in student hosts are left out: browsing is for joining other people's dinners.
 // A reservation uses one seat for the student plus one for each family seat.
 const AVAILABLE_DINNERS_SQL = `
   SELECT d.id,
@@ -19,7 +20,6 @@ const AVAILABLE_DINNERS_SQL = `
          d.signup_deadline,
          d.guest_capacity,
          COALESCE(taken.seats, 0)::int AS seats_taken,
-         (d.host_id = $1) AS is_host,
          EXISTS (
            SELECT 1 FROM dinner_app.registrations mine
            WHERE mine.dinner_id = d.id AND mine.student_id = $1 AND mine.status = 'reserved'
@@ -31,6 +31,7 @@ const AVAILABLE_DINNERS_SQL = `
     WHERE r.dinner_id = d.id AND r.status = 'reserved'
   ) taken ON true
   WHERE d.status = 'open'
+    AND d.host_id <> $1
     AND d.starts_at > now()
     AND d.signup_deadline > now()
   ORDER BY d.starts_at, d.id
