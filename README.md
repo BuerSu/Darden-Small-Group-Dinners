@@ -54,7 +54,7 @@ backend/
     repositories/             # Database queries and transactions
     middleware/               # Authentication, authorization, error handling
     config/                   # Server environment and database configuration
-  tests/                      # Future API and business-rule tests
+  tests/                      # Backend unit and HTTP integration tests
   README.md
   .env.example                # Placeholder names only; never real credentials
 database/
@@ -122,4 +122,79 @@ npm ci
 npm test
 ```
 
-The 13 frontend DOM tests check the shared shell, local assets, navigation/menu interactions, form validation and saving, completed/cancelled views, editing/cancellation, simulator attendance, and Browse dinners filtering, empty and error states (with a fake API). The 4 backend tests (`npm run test:backend`) check seat counting, which address parts each student receives, sign-in, and that database errors are not shown to the browser. Tests never connect to Supabase and do not verify visual rendering in a real browser. Node is used for development tooling; no frontend framework or build step is required.
+The frontend tests check the shared shell, navigation, forms, dinner views, and browsing states using a fake API. Backend tests cover dinner creation and browsing, validation failures, authorization boundaries, address visibility, parameterized queries, database/TLS settings, startup, and HTTP error scenarios. Tests use mocks and never connect to Supabase or Render. Some backend tests send real HTTP requests to a local Express server; those are integration tests rather than unit tests. They do not verify visual rendering in a browser.
+
+## CI with GitHub Actions; deployment with Render
+
+GitHub Actions runs tests and enforces backend coverage. Render watches `main` and deploys automatically **after the commit's CI checks pass**. GitHub does not call Render's API. No deployment script, deploy hook, Render API key, or GitHub production environment is required.
+
+### What happens
+
+1. A pull request targeting `main` runs the `CI` workflow.
+2. Its **Backend coverage and tests** job installs locked dependencies, including development tools, with `npm ci --include=dev --ignore-scripts`.
+3. Backend tests must pass with at least **90% lines, statements, functions, and branches** across all `backend/src/**/*.js`, including unimported files. Thresholds apply to the entire backend, not each file separately.
+4. Frontend tests and `npm audit --audit-level=high` must pass. The audit includes development dependencies; high and critical advisories fail CI.
+5. Coverage results are saved as the `backend-coverage` Actions artifact for 14 days.
+6. After the PR is merged, CI runs again for the resulting `main` commit. Render waits for that commit's checks before building and deploying it.
+
+Direct pushes to `main` also trigger CI. Protect `main` to require a pull request and the **Backend coverage and tests** status check; restrict direct pushes and bypass permissions. Coverage measures executed code, not test quality: new behaviors need assertions for success and error cases. Tests use mocked database calls and do not verify a live Supabase connection.
+
+### Run checks locally
+
+From the repository root in Windows PowerShell:
+
+```powershell
+npm.cmd ci --include=dev --ignore-scripts
+npm.cmd run test:backend:coverage
+npm.cmd run test:frontend
+npm.cmd audit --audit-level=high
+```
+
+In other shells, use `npm` instead of `npm.cmd`. Keep `package-lock.json` committed and `node_modules` and `coverage` uncommitted. The c8 dependency uses scoped glob/minimatch overrides for patched versions; review those overrides when upgrading the coverage tool.
+
+### Configure Render once
+
+Connect the repository through Render's GitHub integration (not only its public Git URL), then configure a **Web Service**:
+
+| Setting | Value |
+| --- | --- |
+| Branch | `main` |
+| Runtime | Node |
+| Root Directory | Leave blank; use the repository root |
+| Build Command | `npm ci --omit=dev --ignore-scripts` |
+| Start Command | `npm start` |
+| Health Check Path | `/Guests/Browsing-dinner-events.html` |
+| Auto-Deploy | **After CI Checks Pass** |
+
+Render performs the initial deployment when the service is created. Create it only when ready to publish the existing `main`. For subsequent automatic deployments, Render does not deploy if no CI checks are detected or if any check fails. Render counts GitHub checks concluded `neutral` or `skipped` as passing too; keep the quality job unconditional so it actually runs. A manual deployment can bypass this gate.
+
+Set these in the Render service's **Environment** settings:
+
+| Variable | Value |
+| --- | --- |
+| `NODE_VERSION` | `24` |
+| `NODE_ENV` | `production` |
+| `HOST` | `0.0.0.0` |
+| `DATABASE_URL` | Your server-side Supabase PostgreSQL connection string |
+| `DATABASE_SSL` | `true` |
+| `DATABASE_CA_FILE` | `/etc/secrets/supabase-ca.crt` |
+
+Use a reachable Supabase connection, such as the Session pooler URI from Supabase's Connect dialog, preserving its full username. Percent-encode the password inside the URI. Add the downloaded Supabase CA certificate under Render **Environment → Secret Files**, named `supabase-ca.crt`, with its full certificate contents. Render supplies `PORT`; do not force a local port.
+
+`backend/.env` is optional on Render because the host supplies environment variables. Local developers can continue using `backend/.env`; never commit it. GitHub CI needs no Supabase password because tests use mocks. No database migrations run automatically. The current create-dinner repository still writes the old `address` column: do not run migration 003 until all application code stops using that column.
+
+### Current authentication limitation
+
+Real sign-in is not implemented. The existing middleware only supplies a local demo student. The server rejects `AUTH_MODE=demo` in production and on public interfaces; do not remove that restriction. With demo mode unset, protected APIs return 401. The pages can be hosted, but students cannot use the protected APIs until real authentication and authorization are implemented. A passing static-page health check does not prove database connectivity or successful sign-in.
+
+### Update an existing deployment
+
+1. Replace the workflow and combined test file with this version; merge into `main` after CI passes.
+2. Remove `scripts/deploy-render.cjs` and the committed `Darden_Minimal_Render_Pipeline.zip`. Delivery ZIPs belong outside the source repository.
+3. In Render, change **Auto-Deploy** from Off to **After CI Checks Pass**. Keep the branch `main` and the build/start settings above.
+4. If configured for the previous pipeline, remove GitHub's `RENDER_API_KEY` secret and `RENDER_SERVICE_ID`, `APP_URL`, and `DEPLOY_ENABLED` variables. Revoke the old Render API key if it was created only for this pipeline. An unused GitHub `production` environment may also be removed.
+5. A subsequent merge into `main` runs CI. Watch test results under GitHub **Actions → CI**; watch deployment progress and errors in Render's dashboard. There is no deployment job in GitHub Actions now.
+
+If adopting this setup before those older files were installed, skip the deletion and secret-cleanup steps. Keep the existing dinners/create/details/host-dashboard tests; only the deployment-specific suite has been removed from `backend.test.cjs`.
+
+Sources: [Render auto-deploy and CI behavior](https://render.com/docs/deploys), [Render environment variables and secret files](https://render.com/docs/configure-environment-variables).
