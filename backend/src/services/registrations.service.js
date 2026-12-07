@@ -26,21 +26,20 @@ function validateReservation(input) {
   return { familySeats, dietaryNotes, familyDietaryNotes: input.bringingFamily ? familyDietaryNotes : '' };
 }
 
-// Replay recorded no-shows so the second in a rolling 30-day window starts a
+// Replay recorded no-shows so every second no-show since the last reset starts a
 // fixed 30-day suspension at that event's timestamp, not when the student visits.
 // Events during a suspension do not extend it; the next cycle starts after it ends.
 function noShowRestriction(rows, storedUntil, now) {
   let until = storedUntil ? new Date(storedUntil).getTime() : 0;
-  let window = [];
+  let noShowCount = 0;
   const times = rows.map(row => new Date(row.status_changed_at).getTime()).filter(t => Number.isFinite(t) && t <= now.getTime()).sort((a, b) => a - b);
   for (const time of times) {
     if (time < until) continue;
-    window = window.filter(t => t >= time - 30 * DAY);
-    window.push(time);
-    if (window.length >= 2) { until = time + 30 * DAY; window = []; }
+    noShowCount++;
+    if (noShowCount >= 2) { until = time + 30 * DAY; noShowCount = 0; }
   }
-  window = window.filter(t => t >= now.getTime() - 30 * DAY);
-  return { suspendedUntil: until > now.getTime() ? new Date(until).toISOString() : null, recentNoShows: window.length };
+  // Preserve the API field name; the count is now for the current cycle, with no lookback limit.
+  return { suspendedUntil: until > now.getTime() ? new Date(until).toISOString() : null, recentNoShows: noShowCount };
 }
 
 function eligibilityFor(snapshot, studentId, now = new Date()) {

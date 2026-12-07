@@ -39,10 +39,13 @@ test('hosting allowance counts dinners, not family seats; reservations consume a
   }
 });
 
-test('second no-show within 30 days suspends at the recorded time; visits do not extend it', () => {
+test('second no-show suspends regardless of spacing; visits and additional no-shows do not extend it', () => {
   assert.equal(service.noShowRestriction([at(-1)], null, NOW).suspendedUntil, null);
-  assert.equal(service.noShowRestriction([at(-32), at(-1)], null, NOW).suspendedUntil, null);
   const until = new Date(NOW.getTime() + 29 * DAY).toISOString();
+  for (const first of [-32, -365, -1000]) {
+    assert.equal(service.noShowRestriction([at(first), at(-1)], null, NOW).suspendedUntil, until);
+  }
+  assert.equal(service.noShowRestriction([at(-365)], null, NOW).recentNoShows, 1);
   assert.equal(service.noShowRestriction([at(-15), at(-1)], null, NOW).suspendedUntil, until);
   assert.equal(service.noShowRestriction([at(-15), at(-1), at(0)], null, NOW).suspendedUntil, until);
   assert.equal(service.noShowRestriction([at(-31), at(-1)], null, NOW).suspendedUntil, until);
@@ -55,6 +58,30 @@ test('suspension expires at exactly 30 days, resets count and respects existing 
   assert.equal(service.noShowRestriction([at(-60), at(-59), at(-20), at(-1)], null, NOW).suspendedUntil, at(29).status_changed_at.toISOString());
   assert.equal(service.noShowRestriction([at(-15), at(-1)], at(-5).status_changed_at, NOW).suspendedUntil, null);
   assert.equal(service.noShowRestriction([], at(3).status_changed_at, NOW).suspendedUntil, at(3).status_changed_at.toISOString());
+});
+
+test('no-show count resets after suspension and retains old no-shows in each new cycle', () => {
+  const history = [at(-500), at(-499), at(-400)];
+  assert.equal(service.noShowRestriction(history, null, NOW).suspendedUntil, null);
+  assert.equal(service.noShowRestriction(history, null, NOW).recentNoShows, 1);
+  assert.equal(service.noShowRestriction([...history, at(-1)], null, NOW).suspendedUntil, at(29).status_changed_at.toISOString());
+  assert.equal(service.noShowRestriction([at(-70), at(-60), at(-45)], null, NOW).recentNoShows, 0);
+  // At expiry a new no-show is the first of a fresh cycle.
+  assert.equal(service.noShowRestriction([at(-70), at(-60), at(-30)], null, NOW).recentNoShows, 1);
+  assert.equal(service.noShowRestriction([at(-1), at(-365)], null, NOW).suspendedUntil, at(29).status_changed_at.toISOString());
+});
+
+test('registration enforces widely spaced no-shows in the transaction and permits booking after reset', async () => {
+  mock.method(db, 'transaction', work => work({}));
+  let history = [at(-365), at(-1)];
+  mock.method(repository, 'loadSnapshot', async () => snapshot({ noShows: history }));
+  const save = mock.method(repository, 'saveRegistration', async () => ({ id: 'saved', family_seats: 0, status: 'reserved' }));
+  assert.equal((await service.getRegistrationContext(USER, DINNER, NOW)).eligibility.reason, 'suspended');
+  await assert.rejects(service.registerForDinner(USER, DINNER, valid, NOW), error => error.status === 403 && /suspended/.test(error.message));
+  assert.equal(save.mock.calls.length, 0);
+  history = [at(-365), at(-30)];
+  assert.equal((await service.getRegistrationContext(USER, DINNER, NOW)).eligibility.allowed, true);
+  assert.equal((await service.registerForDinner(USER, DINNER, valid, NOW)).registration.seatsReserved, 1);
 });
 
 test('eligibility rejects missing profiles, own dinner, suspension, verification, deadline and capacity', () => {
