@@ -46,4 +46,20 @@ async function close() {
   pool = undefined;
 }
 
-module.exports = { query, close };
+// Every operation in a transaction must use this checked-out client.
+async function transaction(work) {
+  const client = await getPool().connect();
+  try {
+    await client.query('BEGIN');
+    const result = await work(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    try { await client.query('ROLLBACK'); } catch { /* Preserve the original failure. */ }
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+module.exports = { query, transaction, close };

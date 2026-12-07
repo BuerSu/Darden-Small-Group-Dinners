@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#232D4B">
+  <title>Register for a dinner | Darden Small Group Dinners</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script defer src="../assets/js/components/site-shell.js"></script>
+  <script defer src="../assets/js/api/client.js"></script>
+  <script defer src="../assets/js/pages/register-dinner.js"></script>
+</head>
+<body data-page="register">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" data-site-header></header>
+  <main id="main" class="page" tabindex="-1">
+    <div class="page-heading">
+      <a href="Browsing-dinner-events.html">← Browse dinners</a>
+      <h1>Register for a dinner</h1>
+      <p>Reserve your place and let the host know who is joining you.</p>
+    </div>
+    <p class="section-intro">Your first three dinners are allowed. Each completed dinner you host earns three more.
+        Attended dinners and existing reservations use this allowance. Two no-shows suspend new registrations for 30 days.</p>
+    <section class="card" aria-labelledby="dinnerTitle">
+      <p class="eyebrow" id="dinnerCategory"></p>
+      <h2 id="dinnerTitle">Loading dinner…</h2>
+      <p id="dinnerDescription" class="section-intro"></p>
+      <p id="dinnerDate"></p><p id="dinnerLocation" class="field-hint"></p>
+      <p id="seatAvailability" class="field-hint"></p>
+      <p id="registrationStatus" class="form-message" role="status" aria-live="polite">Checking registration eligibility…</p>
+      <button id="retryRegistration" class="button secondary" type="button" hidden>Try again</button>
+      <form id="registrationForm" class="form-stack" hidden>
+        <fieldset id="registrationFields">
+          <legend>Your reservation</legend>
+          <div class="form-stack">
+            <div>
+              <label class="field-label" for="bringingFamily">Are you bringing any family members?</label>
+              <select id="bringingFamily" class="field-control" aria-describedby="familyAvailability" required>
+                <option value="">Choose yes or no</option><option value="no">No</option><option value="yes">Yes</option>
+              </select>
+              <p id="familyAvailability" class="field-hint"></p>
+            </div>
+            <div id="familyFields" hidden>
+              <label class="field-label" for="familyCount">How many family members are you bringing?</label>
+              <input class="field-control" id="familyCount" aria-describedby="familyAvailability partySummary" type="number" min="1" step="1" disabled>
+              <label class="field-label" for="familyDietaryNotes">Family dietary needs (optional)</label>
+              <textarea class="field-control" id="familyDietaryNotes" rows="3" maxlength="4000" disabled></textarea>
+            </div>
+            <div>
+              <label class="field-label" for="dietaryNotes">Your dietary needs (optional)</label>
+              <textarea class="field-control" id="dietaryNotes" rows="3" maxlength="2000"></textarea>
+              <p class="field-hint">The host can also see the dietary preferences saved in your profile.</p>
+            </div>
+            <p id="partySummary" class="field-hint">Your reservation includes you.</p>
+            <button class="button" id="submitRegistration" type="submit">Confirm registration</button>
+          </div>
+        </fieldset>
+      </form>
+      <div id="registrationSuccess" class="event-actions" hidden>
+        <a id="registeredDetails" class="button" href="#">View dinner details</a>
+        <a class="button secondary" href="Browsing-dinner-events.html">Browse dinners</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" data-site-footer></footer>
+</body>
+</html>

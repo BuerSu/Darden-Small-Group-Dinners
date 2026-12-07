@@ -74,7 +74,7 @@ function render() {
   const filled = event.seatsTaken ?? seatCount(event);
   $('rosterHeading').parentElement.nextElementSibling.textContent = event.status === 'completed' && !cancelled
     ? 'Guests who registered for this completed dinner, with dietary needs and recorded attendance.'
-    : 'Guests who signed up for this dinner, with dietary needs for each guest and their plus-one.';
+    : 'Guests who signed up for this dinner, with dietary needs for each student and their family members.';
   // Historical dinner details retain attendance in the roster without planning panels.
   document.querySelector('.sidebar').hidden = archived;
   document.querySelector('.dietary-summary').hidden = archived;
@@ -96,10 +96,10 @@ function render() {
   const diets = new Set();
   event.participants.forEach((g, i) => {
     const row = el('tr'), name = el('td'), diet = el('td');
-    name.append(el('span', displayName(g), 'guest-name'), el('span', g.plusOne ? 'With a plus-one' : 'Coming alone', 'guest-year'));
+    name.append(el('span', displayName(g), 'guest-name'), el('span', g.familySeats > 0 ? `With ${g.familySeats} family member${g.familySeats === 1 ? '' : 's'}` : 'Coming alone', 'guest-year'));
     diet.append(el('div', `Guest: ${g.diet || 'None'}`));
     if (g.diet && g.diet !== 'None') diets.add(g.diet);
-    if (g.plusOne) { diet.append(el('div', `Plus-one: ${g.plusOneDiet || 'Not provided'}`, 'guest-year')); if (g.plusOneDiet && g.plusOneDiet !== 'None') diets.add(g.plusOneDiet); }
+    if (g.plusOne) { diet.append(el('div', `Family: ${g.plusOneDiet || 'Not provided'}`, 'guest-year')); if (g.plusOneDiet && g.plusOneDiet !== 'None') diets.add(g.plusOneDiet); }
     row.append(name, diet, el('td', cancelled ? 'Not applicable' : archived ? (statusLabels[attendance[g.id]] || 'Not recorded') : submitted ? statusLabels[attendance[g.id]] : 'Not submitted', 'attendance-cell')); $('rosterList').append(row);
     const group = el('fieldset'), choices = el('div', undefined, 'choices'); group.append(el('legend', displayName(g)));
     Object.entries(statusLabels).forEach(([value, label]) => {
