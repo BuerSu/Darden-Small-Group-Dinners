@@ -1,6 +1,7 @@
 /* Registration rules live in JavaScript; PostgreSQL provides transactions and constraints. */
 const db = require('../config/database');
 const repository = require('../repositories/registrations.repository');
+const notifications = require('./notifications.service');
 const { formatLocation } = require('./dinners.service');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DAY = 24 * 60 * 60 * 1000;
@@ -83,6 +84,7 @@ async function registerForDinner(studentId, dinnerId, input, now) {
     const eligibility = eligibilityFor(snapshot, studentId, now || new Date());
     if (!eligibility.allowed) throw failure(['already_registered', 'closed', 'full'].includes(eligibility.reason) ? 409 : 403, eligibility.message);
     if (1 + values.familySeats > snapshot.dinner.guest_capacity - snapshot.seatsTaken) throw failure(409, 'There are not enough seats for you and your family. Choose a smaller party or another dinner.');
+    await notifications.ensureTracking(client, snapshot.dinner);
     const row = await repository.saveRegistration(client, studentId, dinnerId, values);
     if (!row) throw failure(409, "You're already registered for this dinner.");
     return { registration: { id: row.id, dinnerId, status: row.status, familySeats: row.family_seats, seatsReserved: 1 + row.family_seats } };

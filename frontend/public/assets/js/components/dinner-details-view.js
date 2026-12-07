@@ -35,6 +35,7 @@ document.getElementById('dinnerDetailsView').innerHTML = `
               <tbody id="rosterList"></tbody>
             </table>
           </div>
+          <div id="hostCancellations" hidden><h3>Cancelled registrations</h3><div id="cancelledRegistrationList"></div></div>
           <div class="dietary-summary"><strong>Plan for these dietary needs</strong><span id="dietarySummary"></span></div>
         </section>
 

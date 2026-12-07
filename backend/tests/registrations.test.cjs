@@ -1,9 +1,10 @@
-const { test, mock, afterEach } = require('node:test');
+const { test, mock, afterEach, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const pg = require('pg');
 const db = require('../src/config/database');
 const repository = require('../src/repositories/registrations.repository');
 const service = require('../src/services/registrations.service');
+const notifications = require('../src/services/notifications.service');
 const { createApp } = require('../src/app');
 const USER = '11111111-1111-4111-8111-111111111111';
 const DINNER = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -20,6 +21,7 @@ const snapshot = (extra = {}) => ({
   profile: { id: USER, account_status: 'active', suspended_until: null },
   counts: { hosted: 0, attended: 0, pending: 0 }, seatsTaken: 0, noShows: [], registration: null, ...extra
 });
+beforeEach(() => { mock.method(notifications, 'ensureTracking', async () => {}); });
 afterEach(() => { mock.restoreAll(); Object.assign(repository, originalRepository); db.transaction = originalTransaction; process.env = { ...originalEnv }; });
 const at = days => ({ status_changed_at: new Date(NOW.getTime() + days * DAY) });
 

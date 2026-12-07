@@ -2,7 +2,8 @@
 'use strict';
 const { seatCount, el, dateText, easternInput } = window.DinnerUI;
 const $ = id => document.getElementById(id);
-const requested = new URLSearchParams(location.search).get('event') || '';
+const params = new URLSearchParams(location.search);
+const requested = params.get('event') || '';
 const statusLabels = { present: 'Present', absent: 'Absent', excused: 'Excused Absence' };
 
 let event = null;
@@ -56,6 +57,7 @@ async function loadDetails() {
     showLoadError(error.message || 'Could not reach the server. Check your connection and try again.');
     return;
   }
+  window.AppUI.setNavigationContext(dinner.isHost ? 'host' : 'guest');
   // Shape the API dinner into what render() already understands. The API
   // already applied the visibility rules: hosts get real names, everyone
   // else gets nicknames, and the location split is already applied.
@@ -63,6 +65,7 @@ async function loadDetails() {
     id: dinner.id, title: dinner.title, category: dinner.category, description: dinner.description,
     location: dinner.location, startAt: dinner.startsAt, endAt: dinner.endsAt,
     status: dinner.status, cancelled: dinner.cancelled, capacity: dinner.capacity,
+    isHost: dinner.isHost, cancelledRegistrations: dinner.cancelledRegistrations || [],
     seatsTaken: dinner.seatsTaken, participants: dinner.participants, attendance: dinner.attendance
   });
   render();
@@ -76,9 +79,9 @@ function render() {
     ? 'Guests who registered for this completed dinner, with dietary needs and recorded attendance.'
     : 'Guests who signed up for this dinner, with dietary needs for each student and their family members.';
   // Historical dinner details retain attendance in the roster without planning panels.
-  document.querySelector('.sidebar').hidden = archived;
+  document.querySelector('.sidebar').hidden = archived || !event.isHost;
   document.querySelector('.dietary-summary').hidden = archived;
-  $('checkInSection').hidden = archived;
+  $('checkInSection').hidden = archived || !event.isHost;
   document.querySelector('.layout').classList.toggle('archive-layout', archived);
   $('eventTheme').textContent = event.title; $('eventCategory').textContent = event.category;
   $('eventDescription').textContent = event.description;
@@ -90,8 +93,10 @@ function render() {
   $('eventNotice').textContent = archived
     ? cancelled ? 'This dinner was cancelled. The registered guest list is retained for reference; attendance does not apply.' : 'This dinner has ended. Review its registered guests, dietary needs, and attendance below.'
     : cancelled ? 'This dinner has been cancelled.' : '';
-  $('updateDinner').parentElement.hidden = archived;
+  $('updateDinner').parentElement.hidden = archived || !event.isHost;
   $('capacityProgress').setAttribute('aria-label', archived ? 'Registered guest capacity' : 'Guest sign-up capacity');
+  $('hostCancellations').hidden = !event.isHost || !event.cancelledRegistrations.length;
+  $('cancelledRegistrationList').replaceChildren(...event.cancelledRegistrations.map(r => el('p', `${r.name} · ${r.seatsReleased} seat(s) released`, 'section-intro')));
   $('rosterList').replaceChildren(); $('attendanceList').replaceChildren();
   const diets = new Set();
   event.participants.forEach((g, i) => {

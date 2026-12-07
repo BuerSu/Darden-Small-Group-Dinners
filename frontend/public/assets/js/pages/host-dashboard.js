@@ -42,6 +42,7 @@ function renderDinners(dinners, containerId, emptyText) {
     // Completed and cancelled dinners get different badges so they are easy to tell apart.
     if (dinner.outcome) status.append(el('span', dinner.outcome, `badge ${dinner.outcome === 'Cancelled' ? 'cancelled' : 'complete'}`));
     else status.append(el('span', `${dinner.seatsTaken} / ${dinner.capacity} seats`));
+    if (dinner.cancellationCount) status.append(el('span', `${dinner.cancellationCount} registration(s) cancelled`, 'guest-year'));
     row.append(title, detail, status);
     container.append(row);
   }
@@ -60,7 +61,9 @@ async function loadDinners() {
 
 // Load on boot, and again when returning via the Back button so seat counts are fresh.
 loadDinners();
-window.addEventListener('pageshow', event => {
-  if (event.persisted) loadDinners();
-});
+let refreshTimer;
+function startRefresh() { clearInterval(refreshTimer); refreshTimer = setInterval(() => { if (!document.hidden) loadDinners(); }, 15000); }
+startRefresh();
+window.addEventListener('pagehide', () => clearInterval(refreshTimer));
+window.addEventListener('pageshow', event => { if (event.persisted) { loadDinners(); startRefresh(); } });
 })();

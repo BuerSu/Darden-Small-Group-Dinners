@@ -23,11 +23,11 @@ async function loadSnapshot(client, studentId, dinnerId, lock = false, now = new
 
 async function saveRegistration(client, studentId, dinnerId, values) {
   const { rows } = await client.query(`INSERT INTO dinner_app.registrations
-    (dinner_id, student_id, family_seats, dietary_notes, family_dietary_notes)
-    VALUES ($1, $2, $3, $4, $5)
+    (dinner_id, student_id, family_seats, dietary_notes, family_dietary_notes, status_changed_at)
+    VALUES ($1, $2, $3, $4, $5, clock_timestamp())
     ON CONFLICT (dinner_id, student_id) DO UPDATE SET status = 'reserved',
       family_seats = EXCLUDED.family_seats, dietary_notes = EXCLUDED.dietary_notes,
-      family_dietary_notes = EXCLUDED.family_dietary_notes, status_changed_at = now()
+      family_dietary_notes = EXCLUDED.family_dietary_notes, status_changed_at = clock_timestamp()
     WHERE dinner_app.registrations.status = 'cancelled'
     RETURNING id, family_seats, status`, [dinnerId, studentId, values.familySeats, values.dietaryNotes, values.familyDietaryNotes]);
   return rows[0];

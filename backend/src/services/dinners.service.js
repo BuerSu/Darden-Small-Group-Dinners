@@ -156,7 +156,11 @@ async function getDinnerDetails(studentId, dinnerId) {
     participants,
     attendance,
     dietarySummary: dietaryLabels.length ? dietaryLabels.join(' · ') : 'No dietary restrictions reported.',
-    cancellationCount: rows.length - active.length
+    cancellationCount: rows.length - active.length,
+    ...(isHost ? { cancelledRegistrations: rows.filter(r => r.status === 'cancelled').map(r => ({
+      name: r.full_name, seatsReleased: 1 + r.family_seats,
+      cancelledAt: r.status_changed_at ? r.status_changed_at.toISOString() : null
+    })) } : {})
   };
 }
 

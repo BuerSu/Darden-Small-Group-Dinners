@@ -32,7 +32,10 @@ function startServer(env = process.env, app = createApp(), logger = console) {
 
 if (require.main === module) {
   loadEnvironment();
-  startServer();
+  const server = startServer();
+  const { startEmailWorker } = require('./workers/email.worker');
+  try { const stop = startEmailWorker(); server.once('close', stop); }
+  catch { console.error('Email configuration is invalid. Saved notifications remain queued; correct backend/.env and restart.'); }
 }
 
 module.exports = { loadEnvironment, serverSettings, startServer };

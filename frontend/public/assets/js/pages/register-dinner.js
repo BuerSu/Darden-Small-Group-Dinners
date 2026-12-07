@@ -32,7 +32,7 @@
       $('dinnerDate').textContent = new Date(dinner.startsAt).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'full', timeStyle: 'short' }) + ' (Eastern Time)';
       $('dinnerLocation').textContent = dinner.location;
       $('seatAvailability').textContent = `${dinner.seatsLeft} of ${dinner.capacity} seats available. Every person, including family, uses one seat.`;
-      $('registeredDetails').href = `../Hosts/dinner-event-details.html?event=${encodeURIComponent(dinnerId)}`;
+      $('registeredDetails').href = `dinner-status.html?event=${encodeURIComponent(dinnerId)}`;
       if (registration) {
         status(`You're already registered for ${1 + registration.familySeats} seat(s).`);
         $('registrationSuccess').hidden = false;

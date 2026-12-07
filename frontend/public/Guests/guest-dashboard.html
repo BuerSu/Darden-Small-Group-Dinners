@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#232D4B">
+  <title>Guest dashboard | Darden Small Group Dinners</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script defer src="../assets/js/components/site-shell.js"></script>
+  <script defer src="../assets/js/api/client.js"></script>
+  <script defer src="../assets/js/pages/guest-dashboard.js"></script>
+</head>
+<body data-page="guest-dashboard">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" data-site-header></header>
+  <main id="main" class="page" tabindex="-1">
+    <div class="page-heading">
+      <p class="eyebrow">Guest dashboard</p>
+      <h1>My dinners as a guest</h1>
+      <p>Keep track of the dinners you have booked and the conversations you have joined.</p>
+      <div class="event-actions"><button id="refreshGuestDashboard" class="button secondary" type="button">Refresh</button><a class="button" href="Browsing-dinner-events.html">Browse dinners</a></div>
+    </div>
+    <section class="card" aria-labelledby="upcomingHeading">
+      <h2 id="upcomingHeading">My upcoming dinners</h2>
+      <p class="section-intro">Your reservations, including any family members joining you.</p>
+      <div id="guestUpcoming" aria-live="polite"></div>
+    </section>
+    <section class="card past-dinners" aria-labelledby="pastHeading">
+      <h2 id="pastHeading">Dinners I attended</h2>
+      <p class="section-intro">Completed dinners where your attendance was recorded. Choose a dinner to revisit its details.</p>
+      <div id="guestPast" aria-live="polite"></div>
+    </section>
+    <section class="card past-dinners" aria-labelledby="otherHeading">
+      <h2 id="otherHeading">Cancellations and other past bookings</h2>
+      <p class="section-intro">Cancelled dinners and registrations stay here, together with bookings awaiting attendance or marked absent or excused.</p>
+      <div id="guestOther" aria-live="polite"></div>
+    </section>
+  </main>
+  <footer class="site-footer" data-site-footer></footer>
+  <noscript><p class="page">Enable JavaScript to load your dinners. <a href="Browsing-dinner-events.html">Browse dinners</a></p></noscript>
+</body>
+</html>
