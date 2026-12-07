@@ -1,4 +1,4 @@
-/* Additional CI tests, grouped by responsibility. No live database or Render credentials required. */
+/* Additional CI tests, grouped by responsibility. No live database credentials required. */
 const { describe } = require('node:test');
 
 describe('Runtime and database configuration', { concurrency: false }, () => {
@@ -113,6 +113,26 @@ describe('Database repository', { concurrency: false }, () => {
     assert.match(sql, /\$15, 'open'/); assert.equal(sql.includes(values.title), false);
   });
   
+  test('host and detail queries bind caller IDs; a missing dinner returns null', async () => {
+    const found = { id: 'dinner' };
+    const query = mock.method(db, 'query', async () => ({ rows: [found] }));
+    assert.deepEqual(await repository.findDinnersHostedBy('host', 200), [found]);
+    assert.match(query.mock.calls[0].arguments[0], /WHERE d\.host_id = \$1/);
+    assert.deepEqual(query.mock.calls[0].arguments[1], ['host', 200]);
+    assert.equal(await repository.findDinnerById('dinner', 'student'), found);
+    assert.deepEqual(query.mock.calls[1].arguments[1], ['dinner', 'student']);
+    assert.deepEqual(await repository.findRoster('dinner'), [found]);
+    assert.deepEqual(query.mock.calls[2].arguments[1], ['dinner']);
+    mock.method(db, 'query', async () => ({ rows: [] }));
+    assert.equal(await repository.findDinnerById('missing', 'student'), null);
+    assert.deepEqual(await repository.findRoster('missing'), []);
+    assert.deepEqual(await repository.findDinnersHostedBy('host', 200), []);
+    mock.method(db, 'query', async () => { throw new Error('offline'); });
+    await assert.rejects(repository.findDinnerById('dinner', 'student'), /offline/);
+    await assert.rejects(repository.findRoster('dinner'), /offline/);
+    await assert.rejects(repository.findDinnersHostedBy('host', 200), /offline/);
+  });
+
   test('profile check handles present and absent profiles; database errors propagate', async () => {
     mock.method(db, 'query', async (sql, params) => {
       assert.match(sql, /WHERE id = \$1/);
@@ -156,6 +176,21 @@ describe('HTTP errors and validation', { concurrency: false }, () => {
     assert.equal((await fetch(`${base}/.env`)).status, 404);
   });
   
+  test('details HTTP response uses the signed-in user and disables caching', async t => {
+    process.env.AUTH_MODE = 'demo';
+    process.env.DEMO_STUDENT_ID = '11111111-1111-4111-8111-111111111111';
+    const dinnerId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    const getDetails = mock.method(service, 'getDinnerDetails', async () => ({ id: dinnerId }));
+    const server = createApp().listen(0, '127.0.0.1');
+    await new Promise(resolve => server.once('listening', resolve));
+    t.after(() => server.close());
+    const response = await fetch(`http://127.0.0.1:${server.address().port}/api/dinners/${dinnerId}`);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.deepEqual(await response.json(), { dinner: { id: dinnerId } });
+    assert.deepEqual(getDetails.mock.calls[0].arguments, [process.env.DEMO_STUDENT_ID, dinnerId]);
+  });
+
   test('create validation covers missing fields, length limits and normalized optional unit', () => {
     const valid = { title: 'Dinner', category: 'Other', description: 'Discussion', startsAt: '2099-07-15T23:00:00Z', streetNumber: '1', streetName: 'Main', city: 'Charlottesville', state: ' va ', zip: '22903-1234', capacity: 3 };
     const now = new Date('2099-01-01');
@@ -172,39 +207,3 @@ describe('HTTP errors and validation', { concurrency: false }, () => {
     await assert.rejects(service.createDinner('host', { title:'Dinner', category:'Other', description:'Discussion', startsAt:'2099-07-15T23:00:00Z',streetNumber:'1',streetName:'Main',city:'City',state:'VA',zip:'22903',capacity:3 }), /offline/);
   });
 });
-
-describe('Render deployment', { concurrency: false }, () => {
-  const { test, mock, afterEach } = require('node:test');
-  const assert = require('node:assert/strict');
-  const { deploy } = require('../../scripts/deploy-render.cjs');
-  const env = { RENDER_API_KEY: 'synthetic-test-token', RENDER_SERVICE_ID: 'srv-test', APP_URL: 'https://example.com', GITHUB_SHA: 'a'.repeat(40) };
-  const json = body => ({ ok: true, json: async () => body });
-  afterEach(() => mock.restoreAll());
-  
-  test('deployment pins the tested SHA, waits until live and smoke checks without forwarding credentials', async () => {
-    const calls = [];
-    const replies = [json({ id: 'dep-test' }), json({ status: 'build_in_progress' }), json({ status: 'live', commit: { id: env.GITHUB_SHA } }), { ok: true, headers: new Headers({ 'content-type': 'text/html' }) }];
-    mock.method(console, 'log', () => {});
-    let waits = 0;
-    await deploy(env, async (url, options) => { calls.push({ url: String(url), options }); return replies.shift(); }, async () => { waits++; });
-    assert.deepEqual(JSON.parse(calls[0].options.body), { commitId: env.GITHUB_SHA });
-    assert.equal(waits, 1); assert.equal(calls[3].options.headers, undefined);
-  });
-  
-  test('deployment fails on bad configuration, API errors, failed builds, wrong commit and timeout', async () => {
-    await assert.rejects(deploy({}), /Configure/);
-    await assert.rejects(deploy({ ...env, APP_URL: 'http://example.com' }), /APP_URL/);
-    await assert.rejects(deploy(env, async () => ({ ok: false, status: 401 })), /HTTP 401/);
-    await assert.rejects(deploy(env, async () => json({})), /deployment ID/);
-    for (const result of [{ status: 'build_failed' }, { status: 'live', commit: { id: 'b'.repeat(40) } }, { status: 'building' }]) {
-      let count = 0;
-      await assert.rejects(deploy(env, async () => json(count++ === 0 ? { id: 'dep-test' } : result), async () => {}), /failed|different commit|timed out/);
-    }
-  });
-  
-  test('deployment fails when Render is live but the site returns an error', async () => {
-    const replies = [json({ id: 'dep-test' }), json({ status: 'live', commit: { id: env.GITHUB_SHA } }), { ok: false }];
-    await assert.rejects(deploy(env, async () => replies.shift()), /smoke check failed/);
-  });
-});
-
