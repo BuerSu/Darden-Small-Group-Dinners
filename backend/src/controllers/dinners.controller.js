@@ -1,5 +1,6 @@
 /* HTTP layer for dinners: reads the request, calls the service, sends the response. */
 const dinnersService = require('../services/dinners.service');
+const registrationsService = require('../services/registrations.service');
 
 // GET /api/dinners — upcoming dinners a student can browse and sign up for,
 // plus every topic so the filter can list topics that have no dinners yet.
@@ -37,4 +38,18 @@ async function getDinnerDetails(req, res, next) {
   }
 }
 
-module.exports = { listAvailableDinners, createDinner, getDinnerDetails };
+async function getRegistrationContext(req, res, next) {
+  try {
+    const context = await registrationsService.getRegistrationContext(req.user.id, req.params.id);
+    res.set('Cache-Control', 'no-store').json(context);
+  } catch (error) { next(error); }
+}
+
+async function registerForDinner(req, res, next) {
+  try {
+    const result = await registrationsService.registerForDinner(req.user.id, req.params.id, req.body);
+    res.status(201).set('Cache-Control', 'no-store').json(result);
+  } catch (error) { next(error); }
+}
+
+module.exports = { getRegistrationContext, registerForDinner, listAvailableDinners, createDinner, getDinnerDetails };

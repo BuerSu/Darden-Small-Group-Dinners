@@ -137,6 +137,16 @@ const detailDinner = (overrides = {}) => ({
 });
 const tick = w => new Promise(resolve => w.setTimeout(resolve, 0));
 
+test('dinner roster displays every reserved family seat and shared family dietary needs', async t => {
+  const participant = { ...detailParticipant('family-booking', 'Priya Shah', 'Curious Bee', 'Vegetarian', true, 'Nut allergy'), familySeats: 3 };
+  const dom = await load(pages[2], '?event=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', () => ({ dinner: detailDinner({ participants: [participant], seatsTaken: 4 }) }));
+  t.after(() => dom.window.close());
+  const d = dom.window.document; await tick(dom.window);
+  assert.match(d.getElementById('rosterList').textContent, /With 3 family members/);
+  assert.match(d.getElementById('rosterList').textContent, /Family: Nut allergy/);
+  assert.match(d.getElementById('capacityCounter').textContent, /4 \/ 6 spots filled/);
+});
+
 test('completed details retain names and attendance without planning panels', async t => {
   const dom = await load(pages[2], '?event=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', () => ({ dinner: detailDinner({ status: 'completed', attendance: { 'guest-100-a': 'present', 'guest-100-b': 'absent', 'guest-100-c': 'excused' } }) }));
   t.after(() => dom.window.close()); const w = dom.window, d = w.document; await tick(w);

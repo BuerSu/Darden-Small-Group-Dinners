@@ -47,5 +47,13 @@
     return dinner;
   }
 
-  window.AppAPI = { listAvailableDinners, listHostedDinners, createDinner, getDinnerDetails };
+  async function getRegistrationContext(id) {
+    return getJson(`/api/dinners/${encodeURIComponent(id)}/registration`);
+  }
+
+  async function registerForDinner(id, reservation) {
+    return postJson(`/api/dinners/${encodeURIComponent(id)}/registrations`, reservation);
+  }
+
+  window.AppAPI = { listAvailableDinners, listHostedDinners, createDinner, getDinnerDetails, getRegistrationContext, registerForDinner };
 })();

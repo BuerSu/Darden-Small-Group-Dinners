@@ -10,4 +10,7 @@ router.get('/dinners', requireUser, dinnersController.listAvailableDinners);
 router.post('/dinners', requireUser, dinnersController.createDinner);
 router.get('/dinners/:id', requireUser, dinnersController.getDinnerDetails);
 
+router.get('/dinners/:id/registration', requireUser, dinnersController.getRegistrationContext);
+router.post('/dinners/:id/registrations', requireUser, dinnersController.registerForDinner);
+
 module.exports = router;
