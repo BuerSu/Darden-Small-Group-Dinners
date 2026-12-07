@@ -34,6 +34,14 @@
     return { upcoming, past };
   }
 
+  // Only the current student's upcoming reservations and attended dinners.
+  async function listGuestDinners() {
+    return getJson('/api/guest/dinners');
+  }
+
+  async function getGuestDinner(id) { return getJson(`/api/guest/dinners/${encodeURIComponent(id)}`); }
+  async function cancelGuestRegistration(id) { return postJson(`/api/guest/dinners/${encodeURIComponent(id)}/cancel`, {}); }
+
   // Create a dinner the signed-in student hosts. Returns the created dinner.
   async function createDinner(dinner) {
     const { dinner: created } = await postJson('/api/dinners', dinner);
@@ -55,5 +63,5 @@
     return postJson(`/api/dinners/${encodeURIComponent(id)}/registrations`, reservation);
   }
 
-  window.AppAPI = { listAvailableDinners, listHostedDinners, createDinner, getDinnerDetails, getRegistrationContext, registerForDinner };
+  window.AppAPI = { getGuestDinner, cancelGuestRegistration, listGuestDinners, listAvailableDinners, listHostedDinners, createDinner, getDinnerDetails, getRegistrationContext, registerForDinner };
 })();

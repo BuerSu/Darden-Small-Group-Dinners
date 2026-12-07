@@ -52,12 +52,14 @@ const HOSTED_DINNERS_SQL = `
          d.ends_at,
          d.guest_capacity,
          d.status,
-         COALESCE(taken.seats, 0)::int AS seats_taken
+         COALESCE(taken.seats, 0)::int AS seats_taken,
+         COALESCE(taken.cancellations, 0)::int AS cancelled_registrations
   FROM dinner_app.dinners d
   LEFT JOIN LATERAL (
-    SELECT SUM(1 + r.family_seats) AS seats
+    SELECT SUM(1 + r.family_seats) FILTER (WHERE r.status = 'reserved') AS seats,
+           count(*) FILTER (WHERE r.status = 'cancelled') AS cancellations
     FROM dinner_app.registrations r
-    WHERE r.dinner_id = d.id AND r.status = 'reserved'
+    WHERE r.dinner_id = d.id
   ) taken ON true
   WHERE d.host_id = $1
   ORDER BY d.starts_at DESC, d.id
@@ -78,7 +80,7 @@ const FIND_DINNER_SQL = `
          (d.host_id = $2) AS is_host,
          EXISTS (
            SELECT 1 FROM dinner_app.registrations mine
-           WHERE mine.dinner_id = d.id AND mine.student_id = $2 AND mine.status = 'reserved'
+           WHERE mine.dinner_id = d.id AND mine.student_id = $2 AND mine.status <> 'cancelled'
          ) AS is_registered
   FROM dinner_app.dinners d
   WHERE d.id = $1`;
@@ -92,7 +94,7 @@ async function findDinnerById(dinnerId, studentId) {
 // The service decides which of these fields the caller is allowed to see.
 const ROSTER_SQL = `
   SELECT r.id, r.student_id, r.status, r.family_seats,
-         r.dietary_notes, r.family_dietary_notes, r.created_at,
+         r.dietary_notes, r.family_dietary_notes, r.created_at, r.status_changed_at,
          p.full_name,
          dp.is_vegan, dp.is_vegetarian, dp.is_pescatarian,
          dp.has_nut_allergy, dp.has_dairy_allergy, dp.has_gluten_restriction,

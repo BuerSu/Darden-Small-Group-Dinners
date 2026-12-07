@@ -39,7 +39,7 @@ for (const file of pages) test(`${file}: shared shell and local assets`, async t
   assert.equal(d.querySelectorAll('style,[style],script:not([src])').length, 0);
   assert.equal(d.querySelectorAll('header').length, 1); assert.equal(d.querySelectorAll('footer').length, 1);
   assert.equal(d.querySelectorAll('h1').length, 1);
-  assert.equal(d.querySelectorAll('nav a').length, 2); assert.ok(d.querySelector('nav [aria-current]'));
+  assert.equal(d.querySelectorAll('nav a').length, 4); assert.ok(d.querySelector('nav [aria-current]'));
   for (const link of d.querySelectorAll('a[href]')) {
     const url = new URL(link.href); if (url.origin !== 'https://darden.test' || url.pathname === `/${file}`) continue;
     assert.ok(fs.existsSync(path.join(root, url.pathname)), `Missing link ${link.href}`);
@@ -54,6 +54,33 @@ test('mobile menu opens, closes on Escape, restores focus, and dismisses outside
   toggle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   assert.equal(toggle.getAttribute('aria-expanded'), 'false'); assert.equal(d.activeElement, toggle);
   toggle.click(); d.querySelector('h1').click(); assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+});
+test('logo opens Browse dinners and navigation groups existing pages under Host and Guest', async t => {
+  const dom = await load('Guests/Browsing-dinner-events.html', '', () => ({ dinners: [], topics: [] }));
+  t.after(() => dom.window.close());
+  const d = dom.window.document;
+  assert.equal(new URL(d.querySelector('.brand').href).pathname, '/Guests/Browsing-dinner-events.html');
+  assert.deepEqual([...d.querySelectorAll('.nav-group-toggle')].map(el => el.textContent.replace('⌄', '').trim()), ['Host', 'Guest']);
+  assert.deepEqual([...d.querySelectorAll('[data-role="host"] a')].map(el => el.textContent), ['Dashboard', 'Create a dinner']);
+  const guest = d.querySelector('[data-role="guest"] [data-nav-page="browse"]');
+  assert.equal(guest.textContent, 'Browse dinners');
+  assert.equal(guest.getAttribute('aria-current'), 'page');
+  assert.equal(d.querySelector('[data-role="host"] [aria-current]'), null);
+});
+test('role dropdowns switch, close on Escape and outside clicks, and retain keyboard focus', async t => {
+  const dom = await load(pages[0], '', apiFor(pages[0]));
+  t.after(() => dom.window.close());
+  const d = dom.window.document;
+  const [host, guest] = d.querySelectorAll('.nav-group');
+  host.querySelector('summary').click(); assert.equal(host.open, true);
+  guest.querySelector('summary').click(); assert.equal(guest.open, true); assert.equal(host.open, false);
+  guest.querySelector('a').focus();
+  guest.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.equal(guest.open, false); assert.equal(d.activeElement, guest.querySelector('summary'));
+  host.querySelector('summary').click(); d.querySelector('h1').click(); assert.equal(host.open, false);
+  const toggle = d.querySelector('.menu-toggle');
+  toggle.click(); guest.querySelector('summary').click();
+  toggle.click(); assert.equal(guest.open, false); assert.equal(toggle.getAttribute('aria-expanded'), 'false');
 });
 // What GET /api/host/dinners returns: already split and sorted by the server.
 const hostedDinner = (id, outcome, extra = {}) => ({ id, title: `Dinner ${id}`, category: 'Other', location: '1 Main St, Charlottesville, VA 22903',
@@ -198,6 +225,8 @@ test('details page shows nicknames, not real names, to a signed-up guest', async
   t.after(() => dom.window.close()); const w = dom.window, d = w.document; await tick(w);
   assert.match(d.getElementById('rosterList').textContent, /Sunny Owl/);
   assert.doesNotMatch(d.getElementById('rosterList').textContent, /Alex Morgan/);
+  assert.equal(d.querySelector('[data-role="guest"] a').getAttribute('aria-current'), 'location');
+  assert.equal(d.querySelector('[data-role="host"] [aria-current]'), null);
 });
 
 test('browse page loads dinners from the API, filters them, and shows the description pop-up', async t => {
@@ -241,4 +270,40 @@ test('browse page shows an empty state, and an error with a retry button when th
   await new Promise(resolve => w.setTimeout(resolve, 0));
   assert.match(d.getElementById('dinnersContainer').textContent, /Could not load dinners[\s\S]*Something went wrong/);
   assert.ok(d.getElementById('retryLoad'));
+});
+
+test('guest dashboard displays only the API booking and attendance sections with family seat counts', async t => {
+  const requests = [];
+  const dinner = { id: 'my-dinner', title: '<My dinner>', category: 'Other', startsAt: '2099-07-15T23:00:00Z',
+    location: '123 Main St', familySeats: 2, seatsReserved: 3, attendanceStatus: 'reserved', outcome: 'Reserved' };
+  const dom = await load('Guests/guest-dashboard.html', '', url => {
+    requests.push(url); return { upcoming: [dinner], past: [{ ...dinner, id: 'previous', title: 'Previous dinner', familySeats: 0, seatsReserved: 1, attendanceStatus: 'attended', outcome: 'Attended' }] };
+  });
+  t.after(() => dom.window.close()); const w = dom.window, d = w.document; await tick(w);
+  assert.deepEqual(requests, ['/api/guest/dinners']);
+  assert.equal(d.querySelector('#guestUpcoming strong').textContent, '<My dinner>');
+  assert.equal(d.querySelector('#guestUpcoming strong').children.length, 0);
+  assert.match(d.querySelector('#guestUpcoming').textContent, /You \+ 2 family members · 3 seats/);
+  assert.match(d.querySelector('#guestPast').textContent, /Attended/);
+  assert.match(d.querySelector('#guestPast').textContent, /You · 1 seat/);
+  assert.match(d.querySelector('#guestUpcoming a').href, /dinner-status.html\?event=my-dinner/);
+  assert.match(d.querySelector('#guestPast a').href, /event=previous/);
+  assert.equal(d.querySelector('[aria-current="page"]').dataset.navPage, 'guest-dashboard');
+  const guestLinks = [...d.querySelectorAll('[data-role="guest"] a')];
+  assert.deepEqual(guestLinks.map(a => new URL(a.href).pathname), ['/Guests/guest-dashboard.html', '/Guests/Browsing-dinner-events.html']);
+});
+
+test('guest dashboard shows distinct empty states, retries errors and refreshes when returning from registration', async t => {
+  const dom = await load('Guests/guest-dashboard.html', '', () => ({ upcoming: [], past: [] }));
+  t.after(() => dom.window.close()); const w = dom.window, d = w.document; await tick(w);
+  assert.match(d.getElementById('guestUpcoming').textContent, /No upcoming reservations/);
+  assert.match(d.getElementById('guestPast').textContent, /No attended dinners yet/);
+  w.fetch = async () => ({ ok: false, status: 500, json: async () => ({ error: 'Try later.' }) });
+  w.dispatchEvent(Object.assign(new w.Event('pageshow'), { persisted: true })); await tick(w);
+  assert.match(d.getElementById('guestUpcoming').textContent, /Could not load your dinners/);
+  assert.ok(d.querySelector('#guestPast button'));
+  w.fetch = async () => ({ ok: true, status: 200, json: async () => ({ upcoming: [], past: [] }) });
+  d.querySelector('#guestUpcoming button').click(); await tick(w);
+  assert.match(d.getElementById('guestUpcoming').textContent, /No upcoming reservations/);
+  assert.equal(d.querySelector('#guestPast button'), null);
 });

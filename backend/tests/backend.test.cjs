@@ -170,8 +170,8 @@ describe('HTTP errors and validation', { concurrency: false }, () => {
       assert.equal(res.status, status);
     }
     const root = await fetch(base, { redirect: 'manual' });
-    assert.equal(root.status, 302); assert.equal(root.headers.get('location'), '/Hosts/host-dashboard.html');
-    const page = await fetch(`${base}/Hosts/host-dashboard.html`);
+    assert.equal(root.status, 302); assert.equal(root.headers.get('location'), '/Guests/guest-dashboard.html');
+    const page = await fetch(`${base}/Guests/guest-dashboard.html`);
     assert.equal(page.status, 200); assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
     assert.equal((await fetch(`${base}/.env`)).status, 404);
   });

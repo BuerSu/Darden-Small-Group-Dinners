@@ -20,6 +20,7 @@ function toHostedDinner(row, now) {
     endsAt: row.ends_at.toISOString(),
     capacity: row.guest_capacity,
     seatsTaken: row.seats_taken,
+    cancellationCount: row.cancelled_registrations || 0,
     status: row.status,
     // What the dashboard badge says for a past dinner.
     outcome: !isPast(row, now) ? null : row.status === 'cancelled' ? 'Cancelled' : 'Completed'

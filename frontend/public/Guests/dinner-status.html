@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#232D4B">
+  <title>My dinner registration | Darden Small Group Dinners</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script defer src="../assets/js/components/site-shell.js"></script>
+  <script defer src="../assets/js/api/client.js"></script>
+  <script defer src="../assets/js/pages/guest-dinner-status.js"></script>
+</head>
+<body data-page="guest-status">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" data-site-header></header>
+  <main id="main" class="page" tabindex="-1">
+    <div class="page-heading"><a href="guest-dashboard.html">← Guest dashboard</a><h1>My dinner registration</h1></div>
+    <p id="statusMessage" class="form-message" role="status" aria-live="polite">Loading your registration…</p>
+    <div class="event-actions"><button class="button secondary" type="button" id="refreshStatus">Refresh</button></div>
+    <section id="dinnerCard" class="card" aria-labelledby="dinnerTitle" hidden>
+      <p id="dinnerCategory" class="eyebrow"></p><h2 id="dinnerTitle"></h2>
+      <p id="dinnerNotice" class="form-message" role="status" hidden></p>
+      <p id="dinnerOutcome" class="badge"></p>
+      <p id="dinnerDescription" class="section-intro"></p>
+      <p id="dinnerDate"></p><p id="dinnerLocation"></p><p id="arrivalInstructions" class="field-hint"></p>
+      <p id="mySeats" class="section-intro"></p>
+      <h3>Sign-up status</h3><p id="signupCounts"></p><p id="participationMessage" class="field-hint"></p>
+      <progress id="signupProgress" max="1" value="0" aria-label="Dinner guest capacity"></progress>
+      <p id="cancelDeadline" class="section-intro"></p><p id="cancelHelp" class="field-hint"></p>
+      <button class="button secondary" type="button" id="cancelRegistration" hidden>Cancel my registration</button>
+    </section>
+    <dialog id="cancelRegistrationDialog" aria-labelledby="cancelHeading">
+      <h2 id="cancelHeading">Cancel your registration?</h2>
+      <p id="cancelPartySummary" class="section-intro"></p>
+      <p>The host will be informed. You will need to register again if you change your mind, subject to eligibility and available seats.</p>
+      <div class="event-actions"><button class="button secondary" type="button" id="keepRegistration">Keep my registration</button><button class="button" type="button" id="confirmCancellation">Yes, cancel registration</button></div>
+    </dialog>
+  </main>
+  <footer class="site-footer" data-site-footer></footer>
+</body>
+</html>

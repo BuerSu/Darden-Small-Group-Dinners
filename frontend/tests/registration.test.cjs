@@ -61,7 +61,7 @@ test('registration posts party and dietary needs, prevents duplicate submissions
   assert.equal(d.getElementById('registrationForm').hidden, true);
   assert.equal(d.getElementById('registrationSuccess').hidden, false);
   assert.match(d.getElementById('registrationStatus').textContent, /3 seat/);
-  assert.match(d.getElementById('registeredDetails').href, /dinner-event-details.html\?event=/);
+  assert.match(d.getElementById('registeredDetails').href, /dinner-status.html\?event=/);
 });
 
 test('No reserves only the student; family count must be an integer within remaining capacity', async t => {
