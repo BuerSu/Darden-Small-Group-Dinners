@@ -6,3 +6,5 @@ playwright-report/
 test-results/
 # Certificates are downloaded by each developer (see README), never committed.
 *.crt
+
+coverage/

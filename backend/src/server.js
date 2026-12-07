@@ -1,26 +1,38 @@
-/* Starts the backend: loads backend/.env, checks settings, and listens. Run with `npm start`. */
+/* Runtime settings come from the hosting environment or optional backend/.env. */
 const path = require('node:path');
-
-process.loadEnvFile(path.resolve(__dirname, '../.env'));
-
 const { createApp } = require('./app');
 
-const host = process.env.HOST || '127.0.0.1';
-const port = Number(process.env.PORT || 3000);
-if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT must be 1–65535.');
-
-if (process.env.AUTH_MODE === 'demo') {
-  if (process.env.NODE_ENV === 'production') throw new Error('AUTH_MODE=demo is not allowed in production.');
-  if (!['127.0.0.1', 'localhost', '::1'].includes(host)) throw new Error('AUTH_MODE=demo only runs on a loopback HOST.');
+function loadEnvironment(load = process.loadEnvFile) {
+  try { load(path.resolve(__dirname, '../.env')); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
 }
 
-// Express 5 passes listen errors (such as a busy port) to this callback instead of throwing.
-createApp().listen(port, host, error => {
-  if (error) {
-    console.error(error.code === 'EADDRINUSE'
-      ? `Port ${port} is already in use, probably by another copy of this server. Stop it, or set a different PORT in backend/.env.`
-      : `Could not start the server: ${error.message}`);
-    process.exit(1);
+function serverSettings(env = process.env) {
+  const host = env.HOST || '127.0.0.1';
+  const port = Number(env.PORT || 3000);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT must be 1–65535.');
+  if (env.AUTH_MODE === 'demo') {
+    if (env.NODE_ENV === 'production') throw new Error('AUTH_MODE=demo is not allowed in production.');
+    if (!['127.0.0.1', 'localhost', '::1'].includes(host)) throw new Error('AUTH_MODE=demo only runs on a loopback HOST.');
   }
-  console.log(`Darden dinners: http://localhost:${port}/Guests/Browsing-dinner-events.html\nPress Ctrl+C to stop.`);
-});
+  return { host, port };
+}
+
+function startServer(env = process.env, app = createApp(), logger = console) {
+  const { host, port } = serverSettings(env);
+  return app.listen(port, host, error => {
+    if (error) {
+      logger.error(error.code === 'EADDRINUSE' ? `Port ${port} is already in use.` : 'Could not start the server.');
+      process.exitCode = 1;
+      return;
+    }
+    logger.log(`Darden dinners listening on ${host}:${port}`);
+  });
+}
+
+if (require.main === module) {
+  loadEnvironment();
+  startServer();
+}
+
+module.exports = { loadEnvironment, serverSettings, startServer };
